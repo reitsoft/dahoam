@@ -3,6 +3,8 @@
 	import { untrack } from 'svelte';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import Timer from '@lucide/svelte/icons/timer';
+	import Zap from '@lucide/svelte/icons/zap';
 
 	type Status = {
 		status: 'BEREIT' | 'LAEUFT' | 'FERTIG';
@@ -42,22 +44,32 @@
 
 	// Unter 10 W eine Nachkommastelle (Standby-Werte), darüber ganze Watt
 	const watt = (v: number | null | undefined) =>
-		v == null
-			? '–'
-			: v.toLocaleString('de-DE', { maximumFractionDigits: v < 10 ? 1 : 0 });
+		v == null ? '–' : v.toLocaleString('de-DE', { maximumFractionDigits: v < 10 ? 1 : 0 });
+
+	const dauer = (ms: number) => {
+		const min = Math.max(Math.floor(ms / 60000), 0);
+		const h = Math.floor(min / 60);
+		return h > 0 ? `${h} Std ${min % 60} Min` : `${min} Min`;
+	};
 
 	let leistungText = $derived(`${watt(s.leistung)} W`);
 
+	// Laufzeit: live während des Laufs, danach Gesamtdauer (falls Start & Ende bekannt)
 	let laufzeit = $derived.by(() => {
-		if (!laeuft || !s.startedAt) return '';
-		const min = Math.max(Math.floor((jetzt - s.startedAt) / 60000), 0);
-		const h = Math.floor(min / 60);
-		return h > 0 ? `Seit ${h} Std ${min % 60} Min` : `Seit ${min} Min`;
+		if (laeuft && s.startedAt) return dauer(jetzt - s.startedAt);
+		if (fertig && s.startedAt && s.fertigAm) return dauer(s.fertigAm - s.startedAt);
+		return '';
 	});
+
+	let laufzeitLabel = $derived(laeuft ? 'Läuft seit' : fertig ? 'Lief' : 'Laufzeit');
 
 	let statusText = $derived(laeuft ? 'Läuft' : fertig ? 'Fertig' : 'Bereit');
 	let detail = $derived(
-		laeuft ? laufzeit : fertig && s.fertigAm ? `Seit ${zeit(s.fertigAm)} Uhr` : ''
+		laeuft && s.startedAt
+			? `Gestartet um ${zeit(s.startedAt)} Uhr`
+			: fertig && s.fertigAm
+				? `Fertig seit ${zeit(s.fertigAm)} Uhr`
+				: 'Keine aktive Zeit'
 	);
 
 	async function sync() {
@@ -91,67 +103,162 @@
 	});
 </script>
 
-<div class="flex flex-col gap-2 rounded-3xl border border-navy-800 bg-navy-900 p-3">
-	<div class="flex items-stretch gap-3">
-		<img
-			src={bild}
-			alt=""
-			class="h-32 w-32 shrink-0 object-contain transition-opacity {laeuft || fertig
-				? 'opacity-100'
-				: 'opacity-60'}"
-		/>
+<!-- Äußerer Rahmen: bei 'laeuft' als rotierender Gradient-Lauflichtrahmen -->
+<div
+	class="relative overflow-hidden rounded-3xl p-px shadow-xl shadow-black/25 transition-colors duration-300 {laeuft
+		? 'bg-teal-500/20'
+		: fertig
+			? 'bg-cream-100/15'
+			: 'bg-navy-800'}"
+>
+	{#if laeuft}
+		<div
+			aria-hidden="true"
+			class="border-spin pointer-events-none absolute -inset-full"
+			style="background: conic-gradient(from 0deg, transparent 0deg, rgba(20, 184, 166, 0.15) 60deg, rgba(45, 212, 191, 0.95) 115deg, rgba(20, 184, 166, 0.25) 165deg, transparent 225deg, transparent 360deg);"
+		></div>
+	{/if}
 
-		<div class="flex min-w-0 flex-1 flex-col justify-between">
-			<div class="flex items-center justify-between gap-2">
-				<span class="text-xs font-bold tracking-wide text-cream-100/50 uppercase">
-					{name}
-				</span>
+	<!-- Statische innere Kartenfläche -->
+	<article
+		class="relative z-10 flex flex-col gap-3 overflow-hidden rounded-[calc(1.5rem-1px)] bg-navy-900 p-3.5"
+	>
+		<div class="flex items-center gap-3.5">
+			<!-- Bild mit dezentem pulsierendem Glow im Lauf-Zustand -->
+			<div class="relative flex h-32 w-32 shrink-0 items-center justify-center">
+				<div
+					aria-hidden="true"
+					class="pointer-events-none absolute inset-1 rounded-full transition-opacity duration-500 {laeuft
+						? 'glow-pulse opacity-100'
+						: fertig
+							? 'opacity-20'
+							: 'opacity-0'}"
+					style="background: radial-gradient(circle, rgba(20, 184, 166, 0.36) 0%, rgba(20, 184, 166, 0.14) 50%, transparent 75%); filter: blur(16px);"
+				></div>
 
-				<!-- Platzhalter für den späteren BottomDrawer -->
-				<button
-					type="button"
-					onclick={() => onDetails?.()}
-					class="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded text-cream-100/50 transition-colors hover:text-cream-100 focus-visible:outline-2 focus-visible:outline-teal-500"
-					aria-label="Details zu {name} öffnen"
-				>
-					<Ellipsis class="h-5 w-5 stroke-2" />
-				</button>
+				<img
+					src={bild}
+					alt=""
+					class="relative z-10 h-30 w-30 object-contain transition-all duration-300 {laeuft
+						? 'scale-[1.02] opacity-100 drop-shadow-[0_0_10px_rgba(20,184,166,0.22)]'
+						: fertig
+							? 'opacity-100'
+							: 'opacity-55'}"
+				/>
 			</div>
 
-			<div>
-				<div class="flex items-center gap-2">
-					<span
-						class="text-2xl font-bold {laeuft
-							? 'text-teal-500'
-							: fertig
-								? 'text-cream-100'
-								: 'text-cream-100/40'}"
-					>
-						{statusText}
+			<!-- Status & Infos -->
+			<div class="flex min-w-0 flex-1 flex-col justify-between self-stretch py-0.5">
+				<div class="flex items-center justify-between gap-2">
+					<span class="truncate text-xs font-bold tracking-wider text-cream-100/55 uppercase">
+						{name}
 					</span>
-					{#if fertig}
-						<CircleCheck class="h-5 w-5 stroke-2 text-teal-500" aria-label="Fertig" />
-					{/if}
-					<span class="ml-auto text-xs tabular-nums text-cream-100/50">{leistungText}</span>
-				</div>
-				<div class="h-4 text-xs text-cream-100/50">{detail}</div>
-			</div>
-		</div>
-	</div>
 
-	<!-- Verbrauch -->
-	<div class="grid grid-cols-2 divide-x divide-cream-100/10 rounded-2xl bg-navy-950 py-2">
-		<div class="px-3">
-			<div class="text-xl font-bold text-cream-100">
-				{kwh(verbrauchMonat)}<span class="ml-1 text-xs font-medium text-cream-100/50">kWh</span>
+					<!-- Platzhalter für den späteren BottomDrawer -->
+					<button
+						type="button"
+						onclick={() => onDetails?.()}
+						class="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-cream-100/55 transition-colors hover:bg-cream-100/10 hover:text-cream-100 focus-visible:outline-2 focus-visible:outline-teal-500"
+						aria-label="Details zu {name} öffnen"
+					>
+						<Ellipsis class="h-5 w-5 stroke-2" />
+					</button>
+				</div>
+
+				<div class="my-auto">
+					<div class="flex items-center gap-2">
+						<span
+							class="text-2xl font-bold tracking-tight {laeuft
+								? 'text-teal-400'
+								: fertig
+									? 'text-cream-100'
+									: 'text-cream-100/45'}"
+						>
+							{statusText}
+						</span>
+						{#if fertig}
+							<CircleCheck class="h-5 w-5 stroke-2 text-teal-400" aria-label="Fertig" />
+						{/if}
+					</div>
+					<p class="mt-0.5 truncate text-xs text-cream-100/55">{detail}</p>
+				</div>
 			</div>
-			<div class="text-xs text-cream-100/50">Dieser Monat</div>
 		</div>
-		<div class="px-3">
-			<div class="text-xl font-bold text-cream-100">
-				{kwh(verbrauchVormonat)}<span class="ml-1 text-xs font-medium text-cream-100/50">kWh</span>
+
+		<!-- Laufzeit | Leistung -->
+		<div class="flex items-center justify-between gap-3 pt-1">
+			<div class="flex min-w-0 items-center gap-1.5 truncate text-sm">
+				<Timer
+					class="h-4 w-4 shrink-0 stroke-2 {laeuft ? 'text-teal-400' : 'text-cream-100/40'}"
+				/>
+				{#if laufzeit}
+					<span class="text-cream-100/55">{laufzeitLabel}</span>
+					<span class="font-semibold text-cream-100">{laufzeit}</span>
+				{:else}
+					<span class="text-xs text-cream-100/35">Nicht in Betrieb</span>
+				{/if}
 			</div>
-			<div class="text-xs text-cream-100/50">Letzter Monat</div>
+
+			<div class="flex shrink-0 items-center gap-1 text-xs text-cream-100/55 tabular-nums">
+				<Zap class="h-3.5 w-3.5 stroke-2 {laeuft ? 'text-teal-400' : 'text-cream-100/40'}" />
+				{leistungText}
+			</div>
 		</div>
-	</div>
+
+		<!-- Verbrauch -->
+		<div class="grid grid-cols-2 divide-x divide-cream-100/10 rounded-2xl bg-navy-950 py-2">
+			<div class="px-3">
+				<div class="text-xl font-bold text-cream-100">
+					{kwh(verbrauchMonat)}<span class="ml-1 text-xs font-medium text-cream-100/50">kWh</span>
+				</div>
+				<div class="text-xs text-cream-100/50">Dieser Monat</div>
+			</div>
+			<div class="px-3">
+				<div class="text-xl font-bold text-cream-100">
+					{kwh(verbrauchVormonat)}<span class="ml-1 text-xs font-medium text-cream-100/50"
+						>kWh</span
+					>
+				</div>
+				<div class="text-xs text-cream-100/50">Letzter Monat</div>
+			</div>
+		</div>
+	</article>
 </div>
+
+<style>
+	@keyframes spinBorder {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes glowPulse {
+		0%,
+		100% {
+			transform: scale(0.94);
+			opacity: 0.4;
+		}
+		50% {
+			transform: scale(1.11);
+			opacity: 0.82;
+		}
+	}
+
+	.border-spin {
+		animation: spinBorder 6s linear infinite;
+	}
+
+	.glow-pulse {
+		animation: glowPulse 3.2s ease-in-out infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.border-spin,
+		.glow-pulse {
+			animation: none;
+		}
+	}
+</style>
