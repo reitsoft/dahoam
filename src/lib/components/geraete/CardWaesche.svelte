@@ -103,9 +103,9 @@
 	});
 </script>
 
-<!-- Äußerer Rahmen: bei 'laeuft' als rotierender Gradient-Lauflichtrahmen -->
+<!-- Äußerer Rahmen: füllt den zugeteilten Platz, bei 'laeuft' rotierender Lauflichtrahmen -->
 <div
-	class="relative overflow-hidden rounded-3xl p-px shadow-xl shadow-black/25 transition-colors duration-300 {laeuft
+	class="relative flex min-h-0 flex-[3_1_0%] flex-col overflow-hidden rounded-3xl p-px shadow-xl shadow-black/25 transition-colors duration-300 {laeuft
 		? 'bg-teal-500/20'
 		: fertig
 			? 'bg-cream-100/15'
@@ -121,11 +121,13 @@
 
 	<!-- Statische innere Kartenfläche -->
 	<article
-		class="relative z-10 flex flex-col gap-3 overflow-hidden rounded-[calc(1.5rem-1px)] bg-navy-900 p-3.5"
+		class="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-[calc(1.5rem-1px)] bg-navy-900 p-3"
 	>
-		<div class="flex items-center gap-3.5">
-			<!-- Bild mit dezentem pulsierendem Glow im Lauf-Zustand -->
-			<div class="relative flex h-32 w-32 shrink-0 items-center justify-center">
+		<!-- Bildzeile: nimmt den Restplatz, Bild skaliert mit der Zeilenhöhe -->
+		<div class="flex min-h-0 flex-1 items-center gap-3.5">
+			<div
+				class="relative flex aspect-square h-full max-h-40 min-h-0 shrink-0 items-center justify-center"
+			>
 				<div
 					aria-hidden="true"
 					class="pointer-events-none absolute inset-1 rounded-full transition-opacity duration-500 {laeuft
@@ -139,7 +141,7 @@
 				<img
 					src={bild}
 					alt=""
-					class="relative z-10 h-30 w-30 object-contain transition-all duration-300 {laeuft
+					class="relative z-10 h-[90%] w-[90%] object-contain transition-all duration-300 {laeuft
 						? 'scale-[1.02] opacity-100 drop-shadow-[0_0_10px_rgba(20,184,166,0.22)]'
 						: fertig
 							? 'opacity-100'
@@ -186,7 +188,7 @@
 		</div>
 
 		<!-- Laufzeit | Leistung -->
-		<div class="flex items-center justify-between gap-3 pt-1">
+		<div class="flex shrink-0 items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-1.5 truncate text-sm">
 				<Timer
 					class="h-4 w-4 shrink-0 stroke-2 {laeuft ? 'text-teal-400' : 'text-cream-100/40'}"
@@ -206,15 +208,15 @@
 		</div>
 
 		<!-- Verbrauch -->
-		<div class="grid grid-cols-2 divide-x divide-cream-100/10 rounded-2xl bg-navy-950 py-2">
+		<div class="grid shrink-0 grid-cols-2 divide-x divide-cream-100/10 rounded-2xl bg-navy-950 py-1.5">
 			<div class="px-3">
-				<div class="text-xl font-bold text-cream-100">
+				<div class="text-lg leading-tight font-bold text-cream-100">
 					{kwh(verbrauchMonat)}<span class="ml-1 text-xs font-medium text-cream-100/50">kWh</span>
 				</div>
 				<div class="text-xs text-cream-100/50">Dieser Monat</div>
 			</div>
 			<div class="px-3">
-				<div class="text-xl font-bold text-cream-100">
+				<div class="text-lg leading-tight font-bold text-cream-100">
 					{kwh(verbrauchVormonat)}<span class="ml-1 text-xs font-medium text-cream-100/50"
 						>kWh</span
 					>
