@@ -16,7 +16,7 @@
   --shadow-rgb: 5 8 11;     /* Schattenfarbe #05080B */
 
   /* Kartenverlauf: Anfang = Kartenfarbe #2B2A30, Ende = #1F1716 */
-  --card-gradient: linear-gradient(130deg, rgb(33, 32, 36) 40%, rgb(26, 22, 22) 90%);
+  --card-gradient: linear-gradient(130deg, rgb(31, 31, 31) 40%, rgb(20, 20, 20) 90%);
 
   /* Papierkorn: feines weißes Rauschen, wirkt wie Druckoberfläche */
   --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
