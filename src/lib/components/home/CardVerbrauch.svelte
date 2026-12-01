@@ -26,11 +26,6 @@
 <div class="card-paper flex h-full flex-col justify-between gap-3 p-3">
 	<div class="flex items-baseline justify-between px-2">
 		<span class="text-xs font-bold tracking-wide text-cream-100/50 uppercase">Verbrauch</span>
-		{#if gesamt > 0}
-			<span class="text-xs font-medium text-orange-400">
-				{fmt(pvAnteil)} % PV{istDummy ? '*' : ''}
-			</span>
-		{/if}
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
@@ -58,14 +53,14 @@
 		aria-label="{fmt(pv)} kWh PV, {fmt(netz)} kWh Netz"
 	>
 		<div
-			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-orange-500 px-2.5 text-xs font-semibold whitespace-nowrap text-ink-950 transition-[flex-grow] duration-500"
+			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-orange-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream text-shadow-lg transition-[flex-grow] duration-500"
 			style="flex: {pvAnteil} 1 0%"
 		>
 			<Sun class="size-3.5 shrink-0" />
 			<span>{fmt(pv)} kWh{istDummy ? '*' : ''}</span>
 		</div>
 		<div
-			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-teal-500 px-2.5 text-xs font-semibold whitespace-nowrap text-ink-950 transition-[flex-grow] duration-500"
+			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-teal-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream text-shadow-lg transition-[flex-grow] duration-500"
 			style="flex: {netzAnteil} 1 0%"
 		>
 			<span>{fmt(netz)} kWh</span>
