@@ -211,13 +211,14 @@
 	</div>
 
 	<!-- Slider (Slide to Unlock) -->
+	<!-- Slider (Slide to Unlock) -->
 	<div
 		bind:clientWidth={tuerTrackBreite}
-		class="tile-paper relative h-15 w-full overflow-hidden rounded-full border border-ink-800 p-1.5"
+		class="tile-paper relative flex h-15 w-full items-center overflow-hidden rounded-full border border-ink-800 p-1.5"
 	>
 		<div
-			class="absolute inset-y-1.5 left-1.5 rounded-full bg-teal-700/25"
-			style="width: {tuerDragX + TUER_KNOB_GROESSE / 2}px; transition: {tuerDragging
+			class="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full bg-teal-700/25"
+			style="width: {tuerDragX + TUER_KNOB_GROESSE}px; transition: {tuerDragging
 				? 'none'
 				: 'width 200ms ease-out'};"
 		></div>
@@ -240,7 +241,7 @@
 			onpointermove={onTuerPointerMove}
 			onpointerup={onTuerPointerUp}
 			onpointercancel={onTuerPointerUp}
-			class="absolute inset-y-1.5 left-1.5 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors {tuerEntriegelt
+			class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors {tuerEntriegelt
 				? 'bg-teal-500'
 				: 'bg-ink-800 hover:bg-ink-700'}"
 			style="touch-action: none; transform: translateX({tuerDragX}px); transition: {tuerDragging

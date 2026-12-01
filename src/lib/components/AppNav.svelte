@@ -7,7 +7,6 @@
 	import WashingMachine from '@lucide/svelte/icons/washing-machine';
 	import School from '@lucide/svelte/icons/school';
 
-
 	const items = [
 		{ href: resolve('/'), label: 'Haus', icon: House },
 		{ href: resolve('/shutters'), label: 'Rollos', icon: PanelsTopLeft },
@@ -18,8 +17,8 @@
 </script>
 
 <nav
-	class="z-50 flex min-h-16 w-full flex-shrink-0 items-center justify-around border-t-4 border-navy-800 bg-navy-900"
 	style="padding-bottom: env(safe-area-inset-bottom);"
+	class="card-paper z-50 flex min-h-16 w-full shrink-0 items-center justify-around rounded-none border-t border-ink-800"
 >
 	{#each items as item (item.href)}
 		{@const active =
@@ -31,8 +30,8 @@
 			href={item.href}
 			aria-current={active ? 'page' : undefined}
 			class="flex min-w-16 flex-col items-center gap-1 transition-colors {active
-				? 'text-orange-500'
-				: 'text-cream-100/50'}"
+				? 'text-teal-500'
+				: 'text-cream-300/60 hover:text-cream-100'}"
 		>
 			<item.icon class="h-5 w-5 stroke-2" />
 			<span class="text-[11px] font-semibold tracking-wider uppercase">{item.label}</span>

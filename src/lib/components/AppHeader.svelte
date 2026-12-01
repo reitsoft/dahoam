@@ -135,7 +135,7 @@
 			return {
 				titel: 'Status wird geprüft',
 				text: 'Die erste Abfrage läuft noch.',
-				klasse: 'bg-cream-100/5 text-cream-100/40',
+				klasse: 'text-cream-300/70',
 				icon: CircleHelp
 			};
 		}
@@ -143,7 +143,7 @@
 			return {
 				titel: 'Server nicht erreichbar',
 				text: 'Die Statusabfrage schlägt fehl. Damit besteht auch keine nutzbare MQTT-Verbindung.',
-				klasse: 'bg-orange-500/10 text-orange-400',
+				klasse: 'text-orange-500',
 				icon: TriangleAlert
 			};
 		}
@@ -153,7 +153,7 @@
 				text: status?.host
 					? `Die Verbindung zum Broker ${status.host} steht.`
 					: 'Die Verbindung zum Broker steht.',
-				klasse: 'bg-teal-500/10 text-teal-500',
+				klasse: 'text-teal-500',
 				icon: CircleCheck
 			};
 		}
@@ -162,7 +162,7 @@
 			text: status?.lastError
 				? `Letzter Fehler (${vor(status.lastError.ageS)}): ${status.lastError.message}`
 				: 'Der Server hat aktuell keine Verbindung zum Broker.',
-			klasse: 'bg-orange-500/10 text-orange-400',
+			klasse: 'text-orange-500',
 			icon: TriangleAlert
 		};
 	});
@@ -288,7 +288,7 @@
 		<span
 			aria-hidden="true"
 			class="block h-6 w-6 rounded-lg transition-colors duration-300 {mqttVerbunden === null
-				? 'text-cream-100/30'
+				? 'text-cream-300/45'
 				: mqttVerbunden
 					? 'text-teal-500'
 					: 'text-orange-500'}"
@@ -301,32 +301,32 @@
 
 <BottomDrawer bind:open={offen} title="MQTT" label="MQTT-Status">
 	<!-- Übersicht -->
-	<div class="flex items-start gap-3 rounded-2xl px-3 py-3 {uebersicht.klasse}">
+	<div class="tile-paper flex items-start gap-3 border border-ink-800 px-3 py-3 {uebersicht.klasse}">
 		<uebersicht.icon class="mt-0.5 h-5 w-5 shrink-0 stroke-2" />
 		<div class="min-w-0">
 			<div class="text-sm font-bold">{uebersicht.titel}</div>
-			<p class="mt-0.5 text-xs leading-snug break-words text-cream-100/60">{uebersicht.text}</p>
+			<p class="mt-0.5 text-xs leading-snug break-words text-cream-300/75">{uebersicht.text}</p>
 		</div>
 	</div>
 
 	{#each gruppen as gruppe (gruppe.titel)}
 		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-100/40 uppercase">
+			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
 				{gruppe.titel}
 			</h3>
 			<dl class="grid gap-2 {gruppe.spalten}">
 				{#each gruppe.werte as { label, wert, hinweis, warn } (label)}
-					<div class="min-w-0 rounded-2xl bg-cream-100/5 px-3 py-2">
-						<dt class="text-xs text-cream-100/50">{label}</dt>
+					<div class="tile-paper min-w-0 px-3 py-2">
+						<dt class="text-xs text-cream-300/70">{label}</dt>
 						<dd
 							class="truncate text-lg font-bold tabular-nums {warn
-								? 'text-orange-400'
+								? 'text-orange-500'
 								: 'text-cream-100'}"
 						>
 							{wert}
 						</dd>
 						{#if hinweis}
-							<div class="mt-0.5 truncate text-[10px] leading-snug text-cream-100/40">
+							<div class="mt-0.5 truncate text-[10px] leading-snug text-cream-300/55">
 								{hinweis}
 							</div>
 						{/if}
@@ -338,16 +338,16 @@
 
 	{#if status?.topTopics?.length}
 		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-100/40 uppercase">
+			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
 				Aktivste Topics
 			</h3>
 			<ul class="flex flex-col gap-1.5">
 				{#each status.topTopics as t (t.topic)}
-					<li class="flex items-center justify-between gap-3 rounded-2xl bg-cream-100/5 px-3 py-2">
-						<span class="min-w-0 truncate font-mono text-xs text-cream-100/80" title={t.topic}>
+					<li class="tile-paper flex items-center justify-between gap-3 px-3 py-2">
+						<span class="min-w-0 truncate font-mono text-xs text-cream-100/85" title={t.topic}>
 							{t.topic}
 						</span>
-						<span class="shrink-0 text-right text-xs text-cream-100/50 tabular-nums">
+						<span class="shrink-0 text-right text-xs text-cream-300/65 tabular-nums">
 							<span class="font-bold text-cream-100">{zahl(t.count)}</span>
 							· {vor(t.lastAgeS)}
 						</span>
@@ -359,22 +359,16 @@
 
 	{#if status?.subscriptionList?.length}
 		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-100/40 uppercase">
+			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
 				Abonnements
 			</h3>
 			<div class="flex flex-wrap gap-1.5">
 				{#each status.subscriptionList as s (s)}
-					<span class="rounded-full bg-cream-100/5 px-2.5 py-1 font-mono text-[11px] text-cream-100/70">
+					<span class="tile-paper px-2.5 py-1 font-mono text-[11px] text-cream-300/80">
 						{s}
 					</span>
 				{/each}
 			</div>
 		</section>
 	{/if}
-
-	<!-- <p class="text-[10px] leading-snug text-cream-100/30">
-		Zähler seit dem letzten Serverstart ({dauer(status?.collectingSinceS)}). Datenmengen sind
-		reine Nutzdaten ohne MQTT-/TCP-Header. Roundtrip und Topic-Details werden nur bei geöffnetem
-		Fenster alle paar Sekunden aktualisiert.
-	</p> -->
 </BottomDrawer>
