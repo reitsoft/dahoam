@@ -19,8 +19,8 @@ export default defineConfig({
 				name: 'Dahoam',
 				short_name: 'Dahoam',
 				description: 'Home automation',
-				theme_color: '#0f172a',
-				background_color: '#0f172a',
+				theme_color: '#111316',
+				background_color: '#111316',
 				display: 'standalone',
 
 				start_url: '/',
@@ -43,7 +43,7 @@ export default defineConfig({
 				globPatterns: ['**/*.{js,css,svg,png,ico}'], // html raus, da kein statisches Shell-Dokument existiert
 				navigateFallback: null,
 				skipWaiting: true,
-    			clientsClaim: true,
+				clientsClaim: true,
 				runtimeCaching: [
 					{
 						urlPattern: ({ request }) => request.mode === 'navigate',
@@ -57,10 +57,10 @@ export default defineConfig({
 	test: {
 		environment: 'jsdom',
 		// Optional: Macht `describe`, `it`, `expect` global verfügbar (kein manueller Import nötig)
-		globals: true,
+		globals: true
 	},
 	ssr: {
-        noExternal: ['layerchart', 'd3-sankey', 'd3-path', 'd3-shape']
-    },
+		noExternal: ['layerchart', 'd3-sankey', 'd3-path', 'd3-shape']
+	},
 	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined
 });

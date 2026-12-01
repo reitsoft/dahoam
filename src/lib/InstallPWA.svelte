@@ -66,14 +66,14 @@
 
 {#if showInstallButton}
 	<div
-		class="flex shrink-0 items-center gap-2 border-b border-white/10 bg-white/5 px-3 py-1.5 text-xs text-cream-100/80"
+		class="tile-paper flex shrink-0 items-center gap-2 rounded-none border-b border-ink-800 px-3 py-1.5 text-xs text-cream-300/85"
 	>
 		<span class="min-w-0 flex-1 truncate">Dahoam als App installieren</span>
 
 		<button
 			type="button"
 			onclick={installPWA}
-			class="shrink-0 rounded-md bg-white/10 px-2.5 py-1 font-semibold text-cream-100 transition hover:bg-white/20 active:bg-white/25"
+			class="shrink-0 rounded-xl border border-teal-700 bg-teal-700/35 px-2.5 py-1 font-semibold text-teal-500 transition-colors hover:bg-teal-700/50 active:opacity-85"
 		>
 			Installieren
 		</button>
@@ -82,7 +82,7 @@
 			type="button"
 			onclick={dismiss}
 			aria-label="Hinweis ausblenden"
-			class="shrink-0 rounded-md p-1 text-cream-100/60 transition hover:bg-white/10 hover:text-cream-100"
+			class="shrink-0 rounded-xl p-1 text-cream-300/65 transition-colors hover:bg-ink-800 hover:text-cream-100"
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
