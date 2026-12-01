@@ -92,33 +92,33 @@
 		return () => clearInterval(timer);
 	});
 </script>
-
 <div class="card-paper flex h-full flex-col justify-center gap-4 p-3">
-	<div class="relative flex items-center justify-between px-1">
+	<div class="flex items-center justify-between px-1">
 		<span class="pl-1 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Haus</span>
 
-		{#if d.pumpeAn}
-			<span
-				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 px-2 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-orange-500/80 uppercase"
-			>
-				<RefreshCw class="h-4 w-4 animate-[spin_2s_linear_infinite] stroke-3" />
-				Heizkreispumpe
-			</span>
-		{/if}
+		<div class="flex items-center gap-2">
+			{#if d.pumpeAn}
+				<RefreshCw
+					class="h-4 w-4 animate-spin stroke-3 text-orange-500"
+					style="animation-duration: 2s;"
+					aria-label="Heizkreispumpe läuft"
+				/>
+			{/if}
 
-		<!-- Außentemperatur: Tippen öffnet das Wetter -->
-		<button
-			type="button"
-			onclick={() => (wetterOffen = true)}
-			aria-label="Wetter anzeigen"
-			aria-haspopup="dialog"
-			class="tile-paper flex items-center gap-1.5 px-2.5 py-1 transition-transform active:scale-95"
-		>
-			<span
-				class="text-sm font-semibold tracking-wider uppercase"
-				style:color={aussenFarbe(d.aussenTemp)}>{fmt(d.aussenTemp)}°</span
+			<!-- Außentemperatur: Tippen öffnet das Wetter -->
+			<button
+				type="button"
+				onclick={() => (wetterOffen = true)}
+				aria-label="Wetter anzeigen"
+				aria-haspopup="dialog"
+				class="tile-paper flex items-center gap-1.5 px-2.5 py-1 transition-transform active:scale-95"
 			>
-		</button>
+				<span
+					class="text-sm font-semibold tracking-wider uppercase"
+					style:color={aussenFarbe(d.aussenTemp)}>{fmt(d.aussenTemp)}°</span
+				>
+			</button>
+		</div>
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">

@@ -40,45 +40,49 @@
 
 	// Darstellung je Status (Badge + Bewertungsbox im Drawer)
 	const badge = $derived.by(() => {
-		switch (lueften?.status) {
-			case 'ok':
-				return {
-					label: 'Lüften OK',
-					titel: 'Außenluft trocknet den Keller',
-					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
-					klasse: 'text-teal-500',
-					icon: CircleCheck,
-					pulse: false
-				};
-			case 'kondensation':
-				return {
-					label: 'Nicht lüften!',
-					titel: 'Kondensation an der Wand',
-					text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
-					klasse: 'text-orange-500',
-					icon: TriangleAlert,
-					pulse: true
-				};
-			case 'befeuchtend':
-				return {
-					label: 'Lüften bringt nichts',
-					titel: 'Außenluft ist zu feucht',
-					text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
-					klasse: 'text-orange-500',
-					icon: TriangleAlert,
-					pulse: true
-				};
-			default:
-				return {
-					label: 'Keine Daten',
-					titel: 'Keine Bewertung möglich',
-					text: 'Es fehlen gültige Außen- oder Kellerwerte.',
-					klasse: 'text-cream-300/60',
-					icon: CircleHelp,
-					pulse: false
-				};
-		}
-	});
+	switch (lueften?.status) {
+		case 'ok':
+			return {
+				label: 'Lüften OK',
+				titel: 'Außenluft trocknet den Keller',
+				text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
+				klasse: 'text-teal-500',
+				bg: 'bg-teal-500/15',
+				icon: CircleCheck,
+				pulse: false
+			};
+		case 'kondensation':
+			return {
+				label: 'Nicht lüften!',
+				titel: 'Kondensation an der Wand',
+				text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
+				klasse: 'text-orange-500',
+				bg: 'bg-orange-500/15',
+				icon: TriangleAlert,
+				pulse: true
+			};
+		case 'befeuchtend':
+			return {
+				label: 'Lüften bringt nichts',
+				titel: 'Außenluft ist zu feucht',
+				text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
+				klasse: 'text-orange-500',
+				bg: 'bg-orange-500/15',
+				icon: TriangleAlert,
+				pulse: true
+			};
+		default:
+			return {
+				label: 'Keine Daten',
+				titel: 'Keine Bewertung möglich',
+				text: 'Es fehlen gültige Außen- oder Kellerwerte.',
+				klasse: 'text-cream-300/60',
+				bg: 'bg-cream-300/10',
+				icon: CircleHelp,
+				pulse: false
+			};
+	}
+});
 
 	// ---------------------------------------------------------------------
 	// Detail-Werte für den Drawer
@@ -247,7 +251,7 @@
 			onclick={oeffnen}
 			aria-haspopup="dialog"
 			aria-expanded={offen}
-			class="absolute left-1/2 flex h-7 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase transition-opacity active:opacity-70 {badge.klasse}"
+			class="absolute left-1/2 flex h-6 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase transition-[opacity,background-color] active:opacity-70 {badge.klasse} {badge.bg}"
 			title={lueften
 				? `Taupunkt außen ${lueften.tpAussenC.toFixed(1)} °C · Keller ${lueften.tpKellerC.toFixed(1)} °C · Wandabstand ${lueften.abstandK.toFixed(1)} K`
 				: undefined}
