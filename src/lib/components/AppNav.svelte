@@ -18,7 +18,7 @@
 
 <nav
 	style="padding-bottom: env(safe-area-inset-bottom);"
-	class="z-50 flex w-full shrink-0 items-center justify-around border-t border-ink-800 bg-ink-900 pt-1.5 shadow-none"
+	class="z-50 flex w-full shrink-0 items-center justify-around bg-ink-950 pt-1.5 shadow-none"
 >
 	{#each items as item (item.href)}
 		{@const active =
