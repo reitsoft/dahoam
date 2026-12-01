@@ -6,9 +6,9 @@
 	import { shutterStore } from '$lib/stores/shutters.sse.svelte';
 	import { SHUTTER_LIST } from '$lib/config/shutters';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
-import ArrowDown from '@lucide/svelte/icons/arrow-down';
-import Octagon from '@lucide/svelte/icons/octagon';
-import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import Octagon from '@lucide/svelte/icons/octagon';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 
 	$effect(() => {
 		const disconnect = shutterStore.connect();
@@ -57,9 +57,9 @@ import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 <Viewport>
 	<AppHeader title="Rollos" />
 
-	<main class="flex w-full min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-2 no-scrollbar">
+	<main class="no-scrollbar flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto px-4 py-2">
 		{#if isConnecting}
-			<div class="flex flex-1 flex-col items-center justify-center gap-3 text-cream-100/50">
+			<div class="flex flex-1 flex-col items-center justify-center gap-3 text-cream-300/60">
 				<LoaderCircle class="h-6 w-6 animate-spin text-teal-500" />
 				<span class="text-xs font-bold tracking-wider uppercase">Verbinde…</span>
 			</div>
@@ -71,13 +71,13 @@ import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	</main>
 
 	{#snippet footer()}
-		<footer class="shrink-0 bg-navy-950 p-4">
+		<footer class="shrink-0 bg-ink-950 p-4">
 			<div class="mx-auto grid w-full grid-cols-3 gap-3">
 				<button
 					type="button"
 					onclick={() => allTo(10, 'close')}
 					disabled={anyBusy()}
-					class="flex flex-col items-center justify-center rounded-full bg-navy-800 py-2.5 text-cream-100 transition-all active:scale-95 active:bg-teal-700 disabled:opacity-60"
+					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-teal-500 active:bg-teal-700 disabled:opacity-60"
 				>
 					{#if isClosingAll}
 						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-teal-500" />
@@ -91,7 +91,7 @@ import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 					type="button"
 					onclick={stopAll}
 					disabled={anyBusy()}
-					class="flex flex-col items-center justify-center rounded-full bg-navy-800 py-2.5 text-cream-100 transition-all active:scale-95 active:bg-orange-500/30 disabled:opacity-60"
+					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-orange-500 active:bg-orange-500/20 disabled:opacity-60"
 				>
 					{#if isStoppingAll}
 						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-orange-500" />
@@ -105,7 +105,7 @@ import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 					type="button"
 					onclick={() => allTo(100, 'open')}
 					disabled={anyBusy()}
-					class="flex flex-col items-center justify-center rounded-full bg-navy-800 py-2.5 text-cream-100 transition-all active:scale-95 active:bg-teal-700 disabled:opacity-60"
+					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-teal-500 active:bg-teal-700 disabled:opacity-60"
 				>
 					{#if isOpeningAll}
 						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-teal-500" />

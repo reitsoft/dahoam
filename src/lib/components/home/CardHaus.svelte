@@ -75,7 +75,7 @@
 	function aussenFarbe(t: number | null) {
 		if (t === null) return undefined;
 		const anteil = Math.min(Math.max((t - 12) / 6, 0), 1);
-		return `color-mix(in oklch, rgb(232 99 44) ${anteil * 100}%, rgb(27 143 161))`;
+		return `color-mix(in oklch, var(--color-orange-500) ${anteil * 100}%, var(--color-teal-500))`;
 	}
 
 	onMount(() => {
@@ -93,15 +93,13 @@
 	});
 </script>
 
-<div
-	class="flex h-full flex-col justify-center gap-4 rounded-3xl border border-navy-800 bg-navy-900 p-3"
->
+<div class="card-paper flex h-full flex-col justify-center gap-4 p-3">
 	<div class="relative flex items-center justify-between px-1">
 		<span class="pl-1 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Haus</span>
 
 		{#if d.pumpeAn}
 			<span
-				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-transparent px-2 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-orange-400/70 uppercase"
+				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 px-2 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-orange-500/80 uppercase"
 			>
 				<RefreshCw class="h-4 w-4 animate-[spin_2s_linear_infinite] stroke-3" />
 				Heizkreispumpe
@@ -114,7 +112,7 @@
 			onclick={() => (wetterOffen = true)}
 			aria-label="Wetter anzeigen"
 			aria-haspopup="dialog"
-			class="flex items-center gap-1.5 rounded-full bg-cream-100/5 px-2.5 py-1 transition-colors active:scale-95 active:bg-cream-100/10"
+			class="tile-paper flex items-center gap-1.5 px-2.5 py-1 transition-transform active:scale-95"
 		>
 			<span
 				class="text-sm font-semibold tracking-wider uppercase"
@@ -123,7 +121,7 @@
 		</button>
 	</div>
 
-	<div class="grid grid-cols-2 divide-x divide-cream-100/10">
+	<div class="grid grid-cols-2 divide-x divide-ink-800">
 		<div class="flex items-center gap-3">
 			<button
 				type="button"
@@ -132,7 +130,7 @@
 				aria-haspopup="dialog"
 				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 {d.kompressorAn
 					? 'bg-orange-500/15'
-					: 'bg-teal-500/10'}"
+					: 'bg-teal-500/15'}"
 			>
 				<Thermometer
 					class="h-5 w-5 stroke-3 {d.kompressorAn
@@ -150,12 +148,12 @@
 			<div
 				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors {d.warmwasserAufbereitung
 					? 'bg-orange-500/15'
-					: 'bg-sky-500/10'}"
+					: 'bg-teal-500/15'}"
 			>
 				<Droplets
 					class="h-5 w-5 stroke-3 {d.warmwasserAufbereitung
 						? 'animate-pulse text-orange-500'
-						: 'text-sky-400'}"
+						: 'text-teal-500'}"
 				/>
 			</div>
 			<div>
@@ -169,13 +167,13 @@
 <Drawer bind:open={heizungOffen} title="Heizung">
 	{#each gruppen as gruppe (gruppe.titel)}
 		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-100/40 uppercase">
+			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
 				{gruppe.titel}
 			</h3>
 			<dl class="grid grid-cols-2 gap-2">
 				{#each gruppe.werte as { label, wert } (label)}
-					<div class="rounded-2xl bg-cream-100/5 px-3 py-2">
-						<dt class="text-xs text-cream-100/50">{label}</dt>
+					<div class="tile-paper px-3 py-2">
+						<dt class="text-xs text-cream-300/70">{label}</dt>
 						<dd class="text-lg font-bold text-cream-100 tabular-nums">{wert}</dd>
 					</div>
 				{/each}

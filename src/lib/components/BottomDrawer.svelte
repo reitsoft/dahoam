@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
-	import X from '@lucide/svelte/icons/x';
 
 	let {
 		open = $bindable(false),
@@ -23,7 +22,7 @@
 	let startY = 0;
 	let startZeit = 0;
 
-	let schliessenBtn = $state<HTMLButtonElement>();
+	let dialogEl = $state<HTMLDivElement>();
 	let opener: HTMLElement | null = null;
 
 	/** Hängt das Element an <body>, damit `fixed` nicht vom umgebenden Layout beeinflusst wird. */
@@ -74,7 +73,7 @@
 
 		opener = document.activeElement as HTMLElement | null;
 		dragY = 0;
-		tick().then(() => schliessenBtn?.focus());
+		tick().then(() => dialogEl?.focus());
 
 		const vorher = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
@@ -97,19 +96,21 @@
 		tabindex="-1"
 		aria-label="Schließen"
 		onclick={schliessen}
-		class="fixed inset-0 z-[60] bg-black/60 transition-opacity duration-300 {open
+		class="fixed inset-0 z-[60] bg-ink-950/75 transition-opacity duration-300 {open
 			? 'opacity-100'
 			: 'pointer-events-none opacity-0'}"
 	></button>
 
 	<div
+		bind:this={dialogEl}
 		role="dialog"
 		aria-modal="true"
 		aria-label={label}
 		aria-hidden={!open}
 		inert={!open}
+		tabindex="-1"
 		style:transform={open ? `translateY(${dragY}px)` : 'translateY(100%)'}
-		class="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-cream-100/10 bg-navy-900 shadow-2xl {dragging
+		class="card-paper fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-ink-800 {dragging
 			? ''
 			: 'transition-transform duration-300 ease-out'}"
 	>
@@ -122,19 +123,9 @@
 			onpointerup={dragEnde}
 			onpointercancel={dragEnde}
 		>
-			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-cream-100/20"></div>
+			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-700"></div>
 			<div class="flex items-center justify-between">
 				<span class="text-xs font-bold tracking-wide text-cream-100/50 uppercase">{title}</span>
-				<!-- <button
-					type="button"
-					bind:this={schliessenBtn}
-					onclick={schliessen}
-					onpointerdown={(e) => e.stopPropagation()}
-					aria-label="Details schließen"
-					class="flex h-8 w-8 items-center justify-center rounded-full bg-cream-100/5 text-cream-100/60 active:bg-cream-100/10"
-				>
-					<X class="h-4 w-4 stroke-2" />
-				</button> -->
 			</div>
 		</div>
 

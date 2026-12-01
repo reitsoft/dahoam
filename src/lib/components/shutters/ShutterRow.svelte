@@ -103,7 +103,7 @@
 			aria-valuemax={100}
 			aria-label={shutter.name}
 			tabindex="0"
-			class="absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-full border-4 border-navy-800 bg-navy-900"
+			class="absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-full border-4 border-ink-800 bg-ink-inset"
 			onmousedown={(e) => handlePointerDown(e, sliderEl)}
 			ontouchstart={(e) => handlePointerDown(e, sliderEl)}
 			ontouchmove={(e) => handlePointerMove(e, sliderEl)}
@@ -123,24 +123,3 @@
 		></div>
 	</div>
 </div>
-
-<style>
-	.stripes {
-		background-image: repeating-linear-gradient(
-			135deg,
-			var(--color-orange-500) 0 12px,
-			var(--color-teal-500) 12px 24px
-		);
-		background-size: 34px 34px;
-		animation: stripes-move 0.6s linear infinite;
-	}
-
-	@keyframes stripes-move {
-		from {
-			background-position: 0 0;
-		}
-		to {
-			background-position: 40px 0;
-		}
-	}
-</style>

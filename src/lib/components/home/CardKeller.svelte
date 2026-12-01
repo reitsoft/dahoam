@@ -7,7 +7,6 @@
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import Thermometer from '@lucide/svelte/icons/thermometer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import X from '@lucide/svelte/icons/x';
 
 	import { lueftungsCheck } from '$lib/utilities/taupunkt';
 	import { createWeatherStore } from '$lib/stores/weather.svelte';
@@ -56,7 +55,7 @@
 					label: 'Nicht lüften!',
 					titel: 'Kondensation an der Wand',
 					text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
-					klasse: 'text-orange-400',
+					klasse: 'text-orange-500',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -65,7 +64,7 @@
 					label: 'Lüften bringt nichts',
 					titel: 'Außenluft ist zu feucht',
 					text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
-					klasse: 'text-orange-400',
+					klasse: 'text-orange-500',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -74,7 +73,7 @@
 					label: 'Keine Daten',
 					titel: 'Keine Bewertung möglich',
 					text: 'Es fehlen gültige Außen- oder Kellerwerte.',
-					klasse: 'text-cream-100/40',
+					klasse: 'text-cream-300/60',
 					icon: CircleHelp,
 					pulse: false
 				};
@@ -238,9 +237,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && offen && schliessen()} />
 
 <!-- Keller -->
-<div
-	class="flex h-full flex-col justify-between gap-2 rounded-3xl border border-navy-800 bg-navy-900 p-3"
->
+<div class="card-paper flex h-full flex-col justify-between gap-2 p-3">
 	<div class="relative flex items-center">
 		<span class="pl-2 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Keller</span>
 
@@ -272,13 +269,13 @@
 					{#if batteryLow}
 						<BatteryLow class="h-5.5 w-8 stroke-2 text-orange-500" />
 					{:else}
-						<BatteryFull class="h-5.5 w-8 stroke-2 text-cream-100/30" />
+						<BatteryFull class="h-5.5 w-8 stroke-2 text-cream-300/60" />
 					{/if}
 				</button>
 
 				{#if showBatteryTooltip}
 					<div
-						class="absolute top-full right-0 z-10 mt-1.5 rounded-lg bg-navy-950 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-cream-100 shadow-lg"
+						class="tile-paper absolute top-full right-0 z-10 mt-1.5 border border-ink-700 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-cream-100"
 					>
 						{keller.batteryPercent}%
 					</div>
@@ -287,9 +284,9 @@
 		{/if}
 	</div>
 
-	<div class="grid grid-cols-2 divide-x divide-cream-100/10">
+	<div class="grid grid-cols-2 divide-x divide-ink-800">
 		<div class="flex items-center gap-3">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/10">
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/15">
 				<Thermometer class="h-5 w-5 stroke-3 text-teal-500" />
 			</div>
 			<div>
@@ -300,8 +297,8 @@
 			</div>
 		</div>
 		<div class="flex items-center gap-3 pl-4">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
-				<Droplet class="h-5 w-5 stroke-3 text-blue-400" />
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-blue/30">
+				<Droplet class="h-5 w-5 stroke-3 text-teal-500" />
 			</div>
 			<div>
 				<div class="text-2xl font-bold text-cream-100">
@@ -321,7 +318,7 @@
 		tabindex="-1"
 		aria-label="Schließen"
 		onclick={schliessen}
-		class="fixed inset-0 z-[60] bg-black/60 transition-opacity duration-300 {offen
+		class="fixed inset-0 z-[60] bg-ink-950/75 transition-opacity duration-300 {offen
 			? 'opacity-100'
 			: 'pointer-events-none opacity-0'}"
 	></button>
@@ -333,7 +330,7 @@
 		aria-hidden={!offen}
 		inert={!offen}
 		style:transform={offen ? `translateY(${dragY}px)` : 'translateY(100%)'}
-		class="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-cream-100/10 bg-navy-900 shadow-2xl {dragging
+		class="card-paper fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-ink-800 {dragging
 			? ''
 			: 'transition-transform duration-300 ease-out'}"
 	>
@@ -346,7 +343,7 @@
 			onpointerup={dragEnde}
 			onpointercancel={dragEnde}
 		>
-			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-cream-100/20"></div>
+			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-700"></div>
 			<div class="flex items-center justify-between">
 				<span class="text-xs font-bold tracking-wide text-cream-100/50 uppercase">
 					Taupunkt-Analyse
@@ -359,40 +356,38 @@
 			class="flex flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
 		>
 			<!-- Bewertung -->
-			<div class="flex items-start gap-3 rounded-2xl px-3 py-3 {badge.klasse}">
+			<div class="tile-paper flex items-start gap-3 border border-ink-800 px-3 py-3 {badge.klasse}">
 				<badge.icon class="mt-0.5 h-5 w-5 shrink-0 stroke-2" />
 				<div>
 					<div class="text-sm font-bold">{badge.titel}</div>
-					<p class="mt-0.5 text-xs leading-snug text-cream-100/60">{badge.text}</p>
+					<p class="mt-0.5 text-xs leading-snug text-cream-300/75">{badge.text}</p>
 				</div>
 			</div>
 
 			{#each gruppen as gruppe (gruppe.titel)}
 				<section>
-					<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-100/40 uppercase">
+					<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
 						{gruppe.titel}
 					</h3>
 					<dl class="grid gap-2 {gruppe.spalten}">
 						{#each gruppe.werte as { label, wert, hinweis, warn } (label)}
-							<div class="rounded-2xl bg-cream-100/5 px-3 py-2">
-								<dt class="text-xs text-cream-100/50">{label}</dt>
+							<div class="tile-paper px-3 py-2">
+								<dt class="text-xs text-cream-300/70">{label}</dt>
 								<dd
 									class="text-lg font-bold tabular-nums {warn
-										? 'text-orange-400'
+										? 'text-orange-500'
 										: 'text-cream-100'}"
 								>
 									{wert}
 								</dd>
 								{#if hinweis}
-									<div class="mt-0.5 text-[10px] leading-snug text-cream-100/40">{hinweis}</div>
+									<div class="mt-0.5 text-[10px] leading-snug text-cream-300/55">{hinweis}</div>
 								{/if}
 							</div>
 						{/each}
 					</dl>
 				</section>
 			{/each}
-
-			
 		</div>
 	</div>
 </div>

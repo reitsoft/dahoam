@@ -170,9 +170,7 @@
 </script>
 
 <!-- Haustür Card -->
-<div
-	class="flex h-full flex-col justify-center gap-3 rounded-3xl border border-navy-800 bg-navy-900 p-3"
->
+<div class="card-paper flex h-full flex-col justify-center gap-3 p-3">
 	<!-- Kopfzeile mit Titel, Klingel-Switch (oben mittig) und Bio-ID Badge -->
 	<div class="flex items-center justify-between px-1">
 		<span class="pl-1 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Haustür</span>
@@ -182,9 +180,9 @@
 			type="button"
 			onclick={toggleKlingel}
 			disabled={klingelBusy}
-			class="flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors disabled:opacity-50 {klingelAktiv
-				? 'border-teal-500/30 bg-teal-500/10 text-teal-400'
-				: 'border-orange-500/30 bg-orange-500/10 text-orange-400'}"
+			class="tile-paper flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors disabled:opacity-50 {klingelAktiv
+				? 'border-teal-700 text-teal-500'
+				: 'border-orange-500/40 text-orange-500'}"
 			title={klingelAktiv
 				? 'Klingel ist aktiv (Klick: für 8 Stunden stummschalten)'
 				: `Klingel ist stumm bis ${mutedBisText} (Klick: wieder aktivieren)`}
@@ -200,12 +198,12 @@
 			{/if}
 		</button>
 		{#if klingelFehler}
-			<p class="px-2 text-xs text-orange-400">{klingelFehler}</p>
+			<p class="px-2 text-xs text-orange-500">{klingelFehler}</p>
 		{/if}
 
 		<!-- Biometrie-Indikator Badge -->
 		<div
-			class="flex items-center gap-1.5 rounded-full bg-cream-100/5 px-2.5 py-1 text-cream-100/40"
+			class="tile-paper flex items-center gap-1.5 rounded-full px-2.5 py-1 text-cream-300/70"
 		>
 			<FingerprintPattern class="h-3.5 w-3.5 text-teal-500" />
 			<span class="text-[10px] font-semibold tracking-wider uppercase">Bio-ID</span>
@@ -215,10 +213,10 @@
 	<!-- Slider (Slide to Unlock) -->
 	<div
 		bind:clientWidth={tuerTrackBreite}
-		class="relative h-15 w-full overflow-hidden rounded-full border border-cream-100/10 bg-navy-950 p-1.5"
+		class="tile-paper relative h-15 w-full overflow-hidden rounded-full border border-ink-800 p-1.5"
 	>
 		<div
-			class="absolute inset-y-1.5 left-1.5 rounded-full bg-navy-950/15"
+			class="absolute inset-y-1.5 left-1.5 rounded-full bg-teal-700/25"
 			style="width: {tuerDragX + TUER_KNOB_GROESSE / 2}px; transition: {tuerDragging
 				? 'none'
 				: 'width 200ms ease-out'};"
@@ -227,8 +225,8 @@
 		<div class="pointer-events-none absolute inset-0 flex items-center justify-center">
 			<span
 				class="text-xs font-bold tracking-wide uppercase {tuerEntriegelt
-					? 'text-orange-500'
-					: 'text-cream-100/40'}"
+					? 'text-teal-500'
+					: 'text-cream-300/60'}"
 				style="opacity: {tuerEntriegelt ? 1 : Math.max(1 - tuerFortschritt * 1.6, 0)};"
 			>
 				{tuerEntriegelt ? 'Tür entriegelt' : 'Schieben zum Entriegeln'}
@@ -242,21 +240,21 @@
 			onpointermove={onTuerPointerMove}
 			onpointerup={onTuerPointerUp}
 			onpointercancel={onTuerPointerUp}
-			class="absolute inset-y-1.5 left-1.5 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full {tuerEntriegelt
+			class="absolute inset-y-1.5 left-1.5 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors {tuerEntriegelt
 				? 'bg-teal-500'
-				: 'bg-cream-100/10'}"
+				: 'bg-ink-800 hover:bg-ink-700'}"
 			style="touch-action: none; transform: translateX({tuerDragX}px); transition: {tuerDragging
 				? 'none'
 				: 'transform 200ms ease-out'};"
 		>
 			{#if tuerEntriegelt}
-				<Check class="h-6 w-6 stroke-3 text-navy-950" />
+				<Check class="h-6 w-6 stroke-3 text-ink-950" />
 			{:else}
-				<ChevronsRight class="h-6 w-6 stroke-3 text-cream-100/40" />
+				<ChevronsRight class="h-6 w-6 stroke-3 text-cream-100/70" />
 			{/if}
 		</button>
 	</div>
 	{#if tuerFehler}
-		<p class="px-2 text-xs text-orange-400">{tuerFehler}</p>
+		<p class="px-2 text-xs text-orange-500">{tuerFehler}</p>
 	{/if}
 </div>

@@ -1,9 +1,9 @@
 <!-- src/lib/components/home/CardTermine.svelte -->
 <script lang="ts">
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
-import Plus from '@lucide/svelte/icons/plus';
-import TrashIcon from '@lucide/svelte/icons/trash';
-import X from '@lucide/svelte/icons/x';
+	import Plus from '@lucide/svelte/icons/plus';
+	import TrashIcon from '@lucide/svelte/icons/trash';
+	import X from '@lucide/svelte/icons/x';
 	import { createTermineStore } from '$lib/stores/termine.svelte';
 
 	const store = createTermineStore();
@@ -47,14 +47,6 @@ import X from '@lucide/svelte/icons/x';
 		}
 	}
 
-	function formatDatum(iso: string) {
-		return new Date(iso).toLocaleDateString('de-DE', {
-			weekday: 'short',
-			day: '2-digit',
-			month: '2-digit'
-		});
-	}
-
 	function istVergangen(datum: string, uhrzeit: string) {
 		const [h, m] = uhrzeit.split(':').map(Number);
 		const zeitpunkt = new Date(datum);
@@ -63,14 +55,12 @@ import X from '@lucide/svelte/icons/x';
 	}
 </script>
 
-<div
-	class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-navy-800 bg-navy-900 shadow-lg"
->
+<div class="card-paper flex min-h-0 flex-1 flex-col overflow-hidden border border-ink-800">
 	<!-- Header -->
 	<div class="flex shrink-0 items-center justify-between px-5 pt-5 pb-1">
 		<div class="flex items-center gap-2">
-			<CalendarClock class="h-3.5 w-3.5 text-cream-100/50" />
-			<span class="text-base font-semibold text-cream-100/70">Termine</span>
+			<CalendarClock class="h-3.5 w-3.5 text-cream-300/70" />
+			<span class="text-base font-semibold text-cream-100/85">Termine</span>
 		</div>
 		<button
 			type="button"
@@ -78,7 +68,7 @@ import X from '@lucide/svelte/icons/x';
 				formularOffen = !formularOffen;
 				if (!formularOffen) formularZuruecksetzen();
 			}}
-			class="flex items-center gap-1 rounded-full bg-navy-800 px-2.5 py-1.5 text-xs font-medium text-cream-100/70 hover:text-cream-100"
+			class="tile-paper flex items-center gap-1 rounded-full border border-ink-800 px-2.5 py-1.5 text-xs font-medium text-cream-300/75 transition-colors hover:border-ink-700 hover:text-cream-100"
 		>
 			{#if formularOffen}
 				<X class="h-4 w-4" />
@@ -92,43 +82,41 @@ import X from '@lucide/svelte/icons/x';
 
 	<!-- Formular -->
 	{#if formularOffen}
-		<div
-			class="mx-3 mt-2 flex shrink-0 flex-col gap-2 rounded-2xl border border-cream-100/10 bg-navy-950/50 p-3"
-		>
+		<div class="tile-paper mx-3 mt-2 flex shrink-0 flex-col gap-2 border border-ink-800 p-3">
 			<div class="flex gap-2">
 				<input
 					type="date"
 					bind:value={neuDatum}
-					class="flex-1 rounded-xl bg-navy-800 px-2.5 py-1.5 text-xs text-cream-100 outline-none focus:ring-1 focus:ring-teal-500"
+					class="flex-1 rounded-xl border border-ink-700 bg-ink-800 px-2.5 py-1.5 text-xs text-cream-100 outline-none focus:border-teal-500"
 				/>
 				<input
 					type="time"
 					bind:value={neuUhrzeit}
-					class="w-24 rounded-xl bg-navy-800 px-2.5 py-1.5 text-xs text-cream-100 outline-none focus:ring-1 focus:ring-teal-500"
+					class="w-24 rounded-xl border border-ink-700 bg-ink-800 px-2.5 py-1.5 text-xs text-cream-100 outline-none focus:border-teal-500"
 				/>
 			</div>
 			<input
 				type="text"
 				placeholder="Titel"
 				bind:value={neuTitel}
-				class="rounded-xl bg-navy-800 px-2.5 py-1.5 text-xs text-cream-100 placeholder-cream-100/30 outline-none focus:ring-1 focus:ring-teal-500"
+				class="rounded-xl border border-ink-700 bg-ink-800 px-2.5 py-1.5 text-xs text-cream-100 placeholder-cream-300/45 outline-none focus:border-teal-500"
 			/>
 			<textarea
 				placeholder="Notizen (optional)"
 				bind:value={neuNotizen}
 				rows="2"
-				class="resize-none rounded-xl bg-navy-800 px-2.5 py-1.5 text-xs text-cream-100 placeholder-cream-100/30 outline-none focus:ring-1 focus:ring-teal-500"
+				class="resize-none rounded-xl border border-ink-700 bg-ink-800 px-2.5 py-1.5 text-xs text-cream-100 placeholder-cream-300/45 outline-none focus:border-teal-500"
 			></textarea>
 
 			{#if speichernFehler}
-				<p class="text-[11px] text-rose-400">{speichernFehler}</p>
+				<p class="text-[11px] text-orange-500">{speichernFehler}</p>
 			{/if}
 
 			<button
 				type="button"
 				onclick={terminHinzufuegen}
 				disabled={speichernLaeuft}
-				class="mt-1 rounded-xl bg-teal-500/20 py-1.5 text-xs font-semibold text-teal-400 hover:bg-teal-500/30 disabled:opacity-50"
+				class="mt-1 rounded-xl border border-teal-700 bg-teal-700/35 py-1.5 text-xs font-semibold text-teal-500 transition-colors hover:bg-teal-700/50 disabled:opacity-50"
 			>
 				{speichernLaeuft ? 'Speichert...' : 'Termin speichern'}
 			</button>
@@ -144,26 +132,28 @@ import X from '@lucide/svelte/icons/x';
 				></div>
 			</div>
 		{:else if store.error}
-			<p class="text-center text-xs text-rose-400">{store.error}</p>
+			<p class="text-center text-xs text-orange-500">{store.error}</p>
 		{:else if store.termine.length === 0}
-			<div class="flex flex-1 items-center justify-center text-center text-sm text-cream-100/40">
+			<div class="flex flex-1 items-center justify-center text-center text-sm text-cream-300/60">
 				Keine Termine vorhanden
 			</div>
 		{:else}
 			{#each store.termine as termin (termin.id)}
 				{@const vergangen = istVergangen(termin.datum, termin.uhrzeit)}
-				<div class="flex items-center gap-2 rounded-2xl bg-navy-950/30 px-3 py-2 {vergangen ? 'opacity-40' : ''}">
+				<div
+					class="tile-paper flex items-center gap-2 px-3 py-2 {vergangen ? 'opacity-45' : ''}"
+				>
 					<!-- Datum: Monat, Tag, Uhrzeit – zentriert -->
 					<div class="flex w-12 shrink-0 flex-col items-center">
 						<span
-							class="w-full text-center text-[10px] font-semibold tracking-wide text-cream-100/40 uppercase"
+							class="w-full text-center text-[10px] font-semibold tracking-wide text-cream-300/60 uppercase"
 						>
 							{new Date(termin.datum).toLocaleDateString('de-DE', { month: 'short' })}
 						</span>
 						<span class="w-full text-center text-xl leading-none font-bold text-cream-100">
 							{new Date(termin.datum).getDate()}
 						</span>
-						<div class="w-full text-center text-xs text-cream-100/50">
+						<div class="w-full text-center text-xs text-cream-300/65">
 							{termin.uhrzeit}
 						</div>
 					</div>
@@ -174,14 +164,14 @@ import X from '@lucide/svelte/icons/x';
 							{termin.titel}
 						</div>
 						{#if termin.notizen}
-							<div class="mt-0.5 truncate text-sm text-cream-100/40">{termin.notizen}</div>
+							<div class="mt-0.5 truncate text-sm text-cream-300/65">{termin.notizen}</div>
 						{/if}
 					</div>
 
 					<button
 						type="button"
 						onclick={() => store.remove(termin.id)}
-						class="shrink-0 rounded-full p-1.5 text-cream-100/30 hover:bg-rose-500/10 hover:text-rose-400"
+						class="shrink-0 rounded-full p-1.5 text-cream-300/50 transition-colors hover:bg-orange-500/15 hover:text-orange-500"
 						aria-label="Termin löschen"
 					>
 						<TrashIcon class="h-4.5 w-4.5" />

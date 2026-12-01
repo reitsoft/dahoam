@@ -17,7 +17,7 @@
     const BATTERIE_ENTLADUNG = BATTERIE_LADUNG - BATTERIE_VERLUST; // 600
 
     // 1. Reiner Direktverbrauch aus PV im Haus (ohne Speicher & ohne Einspeisung)
-    const PV_AN_GEBAEUDE = PV_ERZEUGT - BATTERIE_LADUNG - EINSPEISUNG; //1665
+    const PV_AN_GEBAEUDE = PV_ERZEUGT - BATTERIE_LADUNG - EINSPEISUNG; // 1665
 
     // 2. Gesamter Zufluss und Verbrauch im Gebäude
     const VERBRAUCH_HAUS = PV_AN_GEBAEUDE + NETZBEZUG + BATTERIE_ENTLADUNG; // 3375
@@ -29,6 +29,15 @@
 
     // Autarkiegrad: Anteil des Hausverbrauchs, der nicht aus dem Netz bezogen wurde
     const AUTARKIEGRAD = Math.round(((VERBRAUCH_HAUS - NETZBEZUG) / VERBRAUCH_HAUS) * 100); // 67%
+
+    // Matte Druckfarben aus layout.css
+    const FARBE_PV = '#e2672f';       // --color-orange-500
+    const FARBE_HEIZUNG = '#e2672f';  // --color-orange-500
+    const FARBE_SPEICHER = '#7aa83a'; // --color-leaf-500
+    const FARBE_WARMWASSER = '#2a9db8'; // --color-teal-500
+    const FARBE_GEBAEUDE = '#2f5b78'; // --color-ink-blue
+    const FARBE_NETZ = '#7c7a73';     // --color-cream-500
+    const FARBE_TEXT = '#dcd8cc';     // --color-cream-100
 
     const sankeyDataV2: ChartData<'sankey', { from: string; to: string; flow: number }[]> = {
         datasets: [
@@ -52,7 +61,7 @@
                     Gebäude: 1,
                     Heizung: 0,
                     Warmwasser: 1,
-                    Haushalt: 2,
+                    Haushalt: 2
                 },
                 // Horizontale Spaltenebenen
                 column: {
@@ -63,25 +72,25 @@
                     Gebäude: 2,
                     Haushalt: 3,
                     Heizung: 3,
-                    Warmwasser: 3,
+                    Warmwasser: 3
                 },
                 nodeWidth: 8,
                 nodePadding: 12,
                 colorFrom: (ctx) => {
                     const key = ctx.dataset.data[ctx.dataIndex].from;
-                    if (key === 'PV') return '#e8632c';
-                    if (key === 'Netzbezug') return '#64748b';
-                    if (key === 'Speicher') return '#22c55e';
-                    return '#3b82f6'; // Gebäude → Verbraucher / Einspeisung
+                    if (key === 'PV') return FARBE_PV;
+                    if (key === 'Netzbezug') return FARBE_NETZ;
+                    if (key === 'Speicher') return FARBE_SPEICHER;
+                    return FARBE_GEBAEUDE;
                 },
                 colorTo: (ctx) => {
                     const key = ctx.dataset.data[ctx.dataIndex].to;
-                    if (key === 'Speicher') return '#22c55e';
-                    if (key === 'Einspeisung') return '#64748b';
-                    if (key === 'Gebäude') return '#3b82f6';
-                    if (key === 'Heizung') return '#e8632c';
-                    if (key === 'Warmwasser') return '#06b6d4';
-                    return '#3b82f6'; // Haushalt
+                    if (key === 'Speicher') return FARBE_SPEICHER;
+                    if (key === 'Einspeisung') return FARBE_NETZ;
+                    if (key === 'Gebäude') return FARBE_GEBAEUDE;
+                    if (key === 'Heizung') return FARBE_HEIZUNG;
+                    if (key === 'Warmwasser') return FARBE_WARMWASSER;
+                    return FARBE_GEBAEUDE;
                 },
                 colorMode: 'gradient',
                 labels: {
@@ -94,7 +103,7 @@
                     Heizung: 'Heizung',
                     Warmwasser: 'Warmwasser'
                 },
-                color: '#fff8f0',
+                color: FARBE_TEXT,
                 font: { size: 11 }
             }
         ]
@@ -116,39 +125,39 @@
     };
 </script>
 
-<div class="flex h-full flex-col overflow-hidden rounded-2xl bg-navy-900 p-3">
+<div class="card-paper flex h-full flex-col overflow-hidden p-3">
     <div class="flex shrink-0 items-center justify-between px-1 pb-3">
         <div class="flex items-center gap-3">
             <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-100/10 text-cream-100/70"
+                class="tile-paper flex h-9 w-9 shrink-0 items-center justify-center text-cream-100/75"
             >
                 <Waypoints class="h-5 w-5" />
             </div>
             <div class="flex flex-col">
-                <span class="text-xs font-medium tracking-wide text-cream-100/40 uppercase">
+                <span class="text-xs font-medium tracking-wide text-cream-300/60 uppercase">
                     Stromfluss (V2)
                 </span>
                 <div class="flex items-baseline gap-1">
                     <span class="text-2xl font-semibold tracking-tight text-cream-100">
                         {PV_ERZEUGT.toLocaleString('de-DE')}
                     </span>
-                    <span class="text-cream-200/60 text-xs font-medium">kWh erzeugt</span>
+                    <span class="text-xs font-medium text-cream-300/65">kWh erzeugt</span>
                 </div>
             </div>
         </div>
 
-        <div class="flex flex-col gap-0.5 self-end pb-0.5 text-xs font-medium text-cream-100/60">
+        <div class="flex flex-col gap-0.5 self-end pb-0.5 text-xs font-medium text-cream-300/70">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
-                <span class="h-2 w-2 rounded-full bg-[#22c55e]"></span>
-                <span>Autarkiegrad: <span class="text-white/40">{AUTARKIEGRAD}%</span></span>
+                <span class="h-2 w-2 rounded-full bg-leaf-500"></span>
+                <span>Autarkiegrad: <span class="text-cream-100/75">{AUTARKIEGRAD}%</span></span>
             </div>
             <div class="flex items-center gap-1.5 whitespace-nowrap">
-                <span class="h-2 w-2 rounded-full bg-[#06b6d4]"></span>
-                <span>Eingespeist: <span class="text-white/40">{EINSPEISUNG} kWh</span></span>
+                <span class="h-2 w-2 rounded-full bg-teal-500"></span>
+                <span>Eingespeist: <span class="text-cream-100/75">{EINSPEISUNG} kWh</span></span>
             </div>
             <div class="flex items-center gap-1.5 whitespace-nowrap">
-                <span class="h-2 w-2 rounded-full bg-[#64748b]"></span>
-                <span>Bezogen: <span class="text-white/40">{NETZBEZUG} kWh</span></span>
+                <span class="h-2 w-2 rounded-full bg-cream-500"></span>
+                <span>Bezogen: <span class="text-cream-100/75">{NETZBEZUG} kWh</span></span>
             </div>
         </div>
     </div>

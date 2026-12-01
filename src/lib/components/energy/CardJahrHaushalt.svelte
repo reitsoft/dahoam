@@ -34,6 +34,9 @@
         'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'
     ];
 
+    // Matte Druckfarbe: --color-teal-500 (#2a9db8)
+    const TEAL_RGB = '42, 157, 184';
+
     // Gesamtsumme berechnen
     let verbrauchGesamt = $derived<number>(
         data.reduce((acc: number, val) => acc + (val ?? 0), 0)
@@ -53,16 +56,16 @@
             {
                 label: 'Haushalt',
                 data: data.map((v) => v ?? 0),
-                hoverBackgroundColor: '#60a5fa',
+                hoverBackgroundColor: `rgb(${TEAL_RGB})`,
                 borderRadius: 4,
                 borderSkipped: false,
                 backgroundColor: (context) => {
                     const chart = context.chart;
                     const { ctx, chartArea } = chart;
-                    if (!chartArea) return '#3b82f6';
+                    if (!chartArea) return `rgb(${TEAL_RGB})`;
                     const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                    gradient.addColorStop(0, 'rgba(59, 130, 246, 1.0)');
-                    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.25)');
+                    gradient.addColorStop(0, `rgba(${TEAL_RGB}, 1.0)`);
+                    gradient.addColorStop(1, `rgba(${TEAL_RGB}, 0.25)`);
                     return gradient;
                 }
             }
@@ -91,7 +94,7 @@
                 grid: { display: false },
                 border: { display: false },
                 ticks: {
-                    color: 'rgba(255, 248, 240, 0.3)',
+                    color: 'rgba(170, 167, 157, 0.55)',
                     font: { size: 10 },
                     maxRotation: 0
                 }
@@ -105,32 +108,32 @@
     };
 </script>
 
-<div class="flex h-full flex-col overflow-hidden rounded-2xl bg-navy-900 p-3">
+<div class="card-paper flex h-full flex-col overflow-hidden p-3">
     <div class="flex shrink-0 items-center justify-between px-1 pb-1">
         <!-- Linker Block (Jahresverbrauch) -->
         <div class="flex items-center gap-3">
             <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-100/10 text-cream-100/70"
+                class="tile-paper flex h-9 w-9 shrink-0 items-center justify-center text-cream-100/75"
             >
                 <ChartNoAxesColumnIncreasing class="h-5 w-5" />
             </div>
             <div class="flex flex-col">
-                <span class="text-xs font-medium tracking-wide text-cream-100/40 uppercase">
+                <span class="text-xs font-medium tracking-wide text-cream-300/60 uppercase">
                     Jahresverbrauch
                 </span>
                 <div class="flex items-baseline gap-1">
                     <span class="text-2xl font-semibold tracking-tight text-cream-100">
                         {verbrauchGesamt.toLocaleString('de-DE', { maximumFractionDigits: 0 })}
                     </span>
-                    <span class="text-cream-200/60 text-xs font-medium">kWh</span>
+                    <span class="text-xs font-medium text-cream-300/65">kWh</span>
                 </div>
             </div>
         </div>
 
         <!-- Rechter Block: Monatsdurchschnitt -->
-        <div class="flex flex-col items-end text-xs font-medium text-cream-100/60">
-            <span class="text-cream-100/40 text-[10px] uppercase tracking-wider">Ø / Monat</span>
-            <span class="text-cream-100/80 font-semibold">{avgHaushalt} kWh</span>
+        <div class="flex flex-col items-end text-xs font-medium text-cream-300/70">
+            <span class="text-[10px] tracking-wider text-cream-300/60 uppercase">Ø / Monat</span>
+            <span class="font-semibold text-cream-100/85">{avgHaushalt} kWh</span>
         </div>
     </div>
 

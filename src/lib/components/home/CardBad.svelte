@@ -114,9 +114,7 @@
 </script>
 
 <!-- Bad -->
-<div
-	class="flex h-full flex-col justify-between gap-2 rounded-3xl border border-navy-800 bg-navy-900 p-3"
->
+<div class="card-paper flex h-full flex-col justify-between gap-2 p-3">
 	<div class="flex items-center justify-between">
 		<span class="pl-2 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Bad</span>
 
@@ -142,13 +140,13 @@
 						{#if batteryLow}
 							<BatteryLow class="h-5.5 w-8 stroke-2 text-orange-500" />
 						{:else}
-							<BatteryFull class="h-5.5 w-8 stroke-2 text-cream-100/30" />
+							<BatteryFull class="h-5.5 w-8 stroke-2 text-cream-300/60" />
 						{/if}
 					</button>
 
 					{#if showBatteryTooltip}
 						<div
-							class="absolute top-full right-0 z-10 mt-1.5 rounded-lg bg-navy-950 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-cream-100 shadow-lg"
+							class="tile-paper absolute top-full right-0 z-10 mt-1.5 border border-ink-700 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-cream-100"
 						>
 							{bad.batteryPercent}%
 						</div>
@@ -158,9 +156,9 @@
 		</div>
 	</div>
 
-	<div class="grid grid-cols-2 divide-x divide-cream-100/10">
+	<div class="grid grid-cols-2 divide-x divide-ink-800">
 		<div class="flex items-center gap-3">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/10">
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/15">
 				<Thermometer class="h-5 w-5 stroke-3 text-teal-500" />
 			</div>
 			<div>
@@ -171,8 +169,8 @@
 			</div>
 		</div>
 		<div class="flex items-center gap-3 pl-4">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
-				<Droplet class="h-5 w-5 stroke-3 text-blue-400" />
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-blue/30">
+				<Droplet class="h-5 w-5 stroke-3 text-teal-500" />
 			</div>
 			<div>
 				<div class="text-2xl font-bold text-cream-100">
@@ -187,7 +185,7 @@
 	<div
 		role="radiogroup"
 		aria-label="Lüfter-Modus auswählen"
-		class="flex h-10 w-full max-w-xs items-center justify-between self-center rounded-full border border-cream-100/10 bg-navy-950 p-1"
+		class="tile-paper flex h-10 w-full max-w-xs items-center justify-between self-center rounded-full border border-ink-800 p-1"
 	>
 		<!-- Auto -->
 		<button
@@ -198,8 +196,8 @@
 			onclick={() => setLuefterModus('AUTO')}
 			class="flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 transition-colors disabled:opacity-60 {status.modus ===
 			'AUTO'
-				? 'bg-teal-500 font-bold text-navy-950'
-				: 'text-cream-100/40 hover:text-cream-100/70'}"
+				? 'bg-teal-500 font-bold text-ink-950'
+				: 'text-cream-300/60 hover:text-cream-100'}"
 		>
 			<Sparkles class="h-5 w-5 stroke-2 {status.modus === 'AUTO' ? 'animate-pulse' : ''}" />
 			<span class="text-[10px] tracking-wide uppercase">Auto</span>
@@ -214,8 +212,8 @@
 			onclick={() => setLuefterModus('TIMER')}
 			class="flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 transition-colors disabled:opacity-60 {status.modus ===
 			'TIMER'
-				? 'bg-teal-500 font-bold text-navy-950'
-				: 'text-cream-100/40 hover:text-cream-100/70'}"
+				? 'bg-teal-500 font-bold text-ink-950'
+				: 'text-cream-300/60 hover:text-cream-100'}"
 		>
 			<Fan
 				class="h-5 w-5 stroke-2 {status.modus === 'TIMER' ? 'animate-spin' : ''}"
@@ -235,8 +233,8 @@
 			onclick={() => setLuefterModus('AUS')}
 			class="flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 transition-colors disabled:opacity-60 {status.modus ===
 			'AUS'
-				? 'bg-cream-100/10 font-bold text-cream-100'
-				: 'text-cream-100/40 hover:text-cream-100/70'}"
+				? 'bg-ink-800 font-bold text-cream-100'
+				: 'text-cream-300/60 hover:text-cream-100'}"
 		>
 			<Power class="h-5 w-5 stroke-2" />
 			<span class="text-[10px] tracking-wide uppercase">Aus</span>
@@ -244,6 +242,6 @@
 	</div>
 
 	{#if fehler}
-		<p class="px-2 text-xs text-orange-400">{fehler}</p>
+		<p class="px-2 text-xs text-orange-500">{fehler}</p>
 	{/if}
 </div>

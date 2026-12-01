@@ -88,7 +88,7 @@
 	const TON_KLASSE: Record<Ton, string> = {
 		ok: 'text-teal-500',
 		warn: 'text-orange-500',
-		unbekannt: 'text-cream-100/30'
+		unbekannt: 'text-cream-300/45'
 	};
 
 	let infos = $derived([
@@ -164,54 +164,52 @@
 
 <!-- Äußerer Rahmen: füllt den zugeteilten Platz, bei 'laeuft' rotierender Lauflichtrahmen -->
 <div
-	class="relative flex min-h-0 flex-[2_1_0%] flex-col overflow-hidden rounded-3xl p-px shadow-xl shadow-black/25 transition-colors duration-300 {laeuft
-		? 'bg-teal-500/20'
+	class="card-spin-shell relative flex min-h-0 flex-[2_1_0%] flex-col overflow-hidden p-px transition-colors duration-300 {laeuft
+		? 'bg-teal-500/25'
 		: fertig
-			? 'bg-cream-100/15'
-			: 'bg-navy-800'}"
+			? 'bg-cream-300/25'
+			: 'bg-ink-800'}"
 >
 	{#if laeuft}
 		<div
 			aria-hidden="true"
 			class="border-spin pointer-events-none absolute -inset-full"
-			style="background: conic-gradient(from 0deg, transparent 0deg, rgba(20, 184, 166, 0.15) 60deg, rgba(45, 212, 191, 0.95) 115deg, rgba(20, 184, 166, 0.25) 165deg, transparent 225deg, transparent 360deg);"
+			style="background: conic-gradient(from 0deg, transparent 0deg, rgba(42, 157, 184, 0.15) 60deg, rgba(42, 157, 184, 0.95) 115deg, rgba(30, 117, 137, 0.35) 165deg, transparent 225deg, transparent 360deg);"
 		></div>
 	{/if}
 
 	<!-- Statische innere Kartenfläche -->
 	<article
-		class="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-[calc(1.5rem-1px)] bg-navy-900 p-3"
+		class="card-paper relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-[calc(var(--radius-card)-1px)] p-3"
 	>
 		<!-- Bildzeile: nimmt den Restplatz, Bild skaliert mit der Zeilenhöhe -->
 		<div class="flex min-h-0 flex-1 items-center gap-3.5">
-			<div
-				class="relative flex aspect-square h-full max-h-40 min-h-0 shrink-0 items-center justify-center"
-			>
-				<div
-					aria-hidden="true"
-					class="pointer-events-none absolute inset-1 rounded-full transition-opacity duration-500 {laeuft
-						? 'glow-pulse opacity-100'
-						: fertig
-							? 'opacity-20'
-							: 'opacity-0'}"
-					style="background: radial-gradient(circle, rgba(20, 184, 166, 0.36) 0%, rgba(20, 184, 166, 0.14) 50%, transparent 75%); filter: blur(16px);"
-				></div>
+			<div class="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-1 rounded-full transition-opacity duration-500 {laeuft
+			? 'glow-pulse opacity-100'
+			: fertig
+				? 'opacity-20'
+				: 'opacity-0'}"
+		style="background: radial-gradient(circle, rgba(42, 157, 184, 0.36) 0%, rgba(30, 117, 137, 0.14) 50%, transparent 75%); filter: blur(16px);"
+	></div>
 
-				<img
-					src={bild}
-					alt=""
-					class="relative z-10 h-[90%] w-[90%] object-contain transition-all duration-300 {laeuft
-						? 'scale-[1.02] opacity-100 drop-shadow-[0_0_10px_rgba(20,184,166,0.22)]'
-						: fertig
-							? 'opacity-100'
-							: 'opacity-55'}"
-				/>
-			</div>
+	<img
+		src={bild}
+		alt=""
+		class="relative z-10 h-full w-full object-contain transition-all duration-300 {laeuft
+			? 'scale-[1.02] opacity-100 drop-shadow-[0_0_10px_rgba(42,157,184,0.22)]'
+			: fertig
+				? 'opacity-100'
+				: 'opacity-55'}"
+	/>
+</div>
 
 			<!-- Status & Infos -->
 			<div class="flex min-w-0 flex-1 flex-col justify-between self-stretch py-0.5">
 				<div class="flex items-center justify-between gap-2">
-					<span class="truncate text-xs font-bold tracking-wider text-cream-100/55 uppercase">
+					<span class="truncate text-xs font-bold tracking-wider text-cream-300/60 uppercase">
 						Geschirrspüler
 					</span>
 
@@ -219,7 +217,7 @@
 					<button
 						type="button"
 						onclick={() => onDetails?.()}
-						class="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-cream-100/55 transition-colors hover:bg-cream-100/10 hover:text-cream-100 focus-visible:outline-2 focus-visible:outline-teal-500"
+						class="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-cream-300/70 transition-colors hover:bg-ink-800 hover:text-cream-100"
 						aria-label="Details zum Geschirrspüler öffnen"
 					>
 						<Ellipsis class="h-5 w-5 stroke-2" />
@@ -230,18 +228,18 @@
 					<div class="flex items-center gap-2">
 						<span
 							class="text-2xl font-bold tracking-tight {laeuft
-								? 'text-teal-400'
+								? 'text-teal-500'
 								: fertig
 									? 'text-cream-100'
-									: 'text-cream-100/45'}"
+									: 'text-cream-300/60'}"
 						>
 							{statusText}
 						</span>
 						{#if fertig}
-							<CircleCheck class="h-5 w-5 stroke-2 text-teal-400" aria-label="Fertig" />
+							<CircleCheck class="h-5 w-5 stroke-2 text-teal-500" aria-label="Fertig" />
 						{/if}
 					</div>
-					<p class="mt-0.5 truncate text-xs text-cream-100/55">{detail}</p>
+					<p class="mt-0.5 truncate text-xs text-cream-300/70">{detail}</p>
 				</div>
 			</div>
 		</div>
@@ -252,12 +250,12 @@
 				{#if programm}
 					<span class="font-semibold text-cream-100">{programm}</span>
 					{#if laeuft || fertig}
-						<span class="text-cream-100/55"> · {prozent}%</span>
+						<span class="text-cream-300/70"> · {prozent}%</span>
 					{/if}
 				{:else if laeuft || fertig}
-					<span class="font-semibold text-cream-100/75">{prozent}%</span>
+					<span class="font-semibold text-cream-100/80">{prozent}%</span>
 				{:else}
-					<span class="text-xs text-cream-100/35">Kein Programm gewählt</span>
+					<span class="text-xs text-cream-300/50">Kein Programm gewählt</span>
 				{/if}
 			</div>
 
@@ -269,10 +267,10 @@
 						onclick={() => umschalten(info.key)}
 						aria-label="{info.label}: {info.status}"
 						aria-expanded={aktiv === info.key}
-						class="flex h-8 w-8 items-center justify-center rounded-full border bg-navy-950/90 transition-all {aktiv ===
+						class="tile-paper flex h-8 w-8 items-center justify-center rounded-full border transition-all {aktiv ===
 						info.key
-							? 'scale-105 border-cream-100/35 bg-navy-800'
-							: 'border-cream-100/10 hover:border-cream-100/25'}"
+							? 'scale-105 border-cream-300/50 bg-ink-800'
+							: 'border-ink-700 hover:border-ink-600'}"
 					>
 						<Icon class="h-4 w-4 stroke-2 {TON_KLASSE[info.ton]}" />
 					</button>
@@ -282,7 +280,7 @@
 					<div
 						transition:fade={{ duration: 120 }}
 						role="status"
-						class="absolute right-0 bottom-full z-20 mb-2 rounded-xl border border-cream-100/15 bg-navy-950 px-3 py-1.5 text-xs whitespace-nowrap shadow-xl"
+						class="tile-paper absolute right-0 bottom-full z-20 mb-2 border border-ink-700 px-3 py-1.5 text-xs whitespace-nowrap"
 					>
 						<span class="font-bold text-cream-100">{aktiveInfo.label}:</span>
 						<span class="ml-1 {TON_KLASSE[aktiveInfo.ton]}">{aktiveInfo.status}</span>
@@ -292,41 +290,3 @@
 		</div>
 	</article>
 </div>
-
-<style>
-	@keyframes spinBorder {
-		from {
-			transform: rotate(0deg);
-		}
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	@keyframes glowPulse {
-		0%,
-		100% {
-			transform: scale(0.94);
-			opacity: 0.4;
-		}
-		50% {
-			transform: scale(1.11);
-			opacity: 0.82;
-		}
-	}
-
-	.border-spin {
-		animation: spinBorder 6s linear infinite;
-	}
-
-	.glow-pulse {
-		animation: glowPulse 3.2s ease-in-out infinite;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.border-spin,
-		.glow-pulse {
-			animation: none;
-		}
-	}
-</style>

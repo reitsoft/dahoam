@@ -1,4 +1,4 @@
-<!-- lib/components/energy/CardMonatSma.svelte-->
+<!-- lib/components/energy/CardMonatSma.svelte -->
 <script lang="ts">
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import Calendar from '@lucide/svelte/icons/calendar';
@@ -38,9 +38,9 @@
 		verbrauchProTag: { tag: number; netzbezug: number | null; pv: number | null }[];
 	} = $props();
 
-	// Farben als RGB-Tripel (passend zum Sankey: PV orange, Netz blaugrau)
-	const NETZ_RGB = '110, 140, 190';
-	const PV_RGB = '232, 99, 44';
+	// Matte Druckfarben: Netz = --color-ink-blue (#2f5b78), PV = --color-orange-500 (#e2672f)
+	const NETZ_RGB = '47, 91, 120';
+	const PV_RGB = '226, 103, 47';
 
 	const labels = $derived(verbrauchProTag.map((d) => String(d.tag)));
 	const netzPunkte = $derived(verbrauchProTag.map((d) => d.netzbezug));
@@ -100,7 +100,7 @@
 				label: 'Eigenerzeugung',
 				data: pvPunkte,
 				backgroundColor: verlauf(PV_RGB),
-				hoverBackgroundColor: '#f97316',
+				hoverBackgroundColor: `rgb(${PV_RGB})`,
 				borderSkipped: false,
 				borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
 			}
@@ -134,19 +134,7 @@
 		scales: {
 			x: {
 				stacked: true,
-				display:false
-				// grid: { display: false },
-				// border: { display: false },
-				// ticks: {
-				// 	color: 'rgba(255, 248, 240, 0.3)',
-				// 	font: { size: 10 },
-				// 	maxRotation: 0,
-				// 	autoSkip: false,
-				// 	callback: (_, index) => {
-				// 		const day = index + 1;
-				// 		return [5, 10, 15, 20, 25].includes(day) ? day : '';
-				// 	}
-				// }
+				display: false
 			},
 			y: {
 				stacked: true,
@@ -160,42 +148,42 @@
 	});
 </script>
 
-<div class="flex h-full flex-col overflow-hidden rounded-2xl bg-navy-900 p-3">
+<div class="card-paper flex h-full flex-col overflow-hidden p-3">
 	<div class="flex shrink-0 items-center justify-between px-1 pb-1">
 		<div class="flex items-center gap-3">
 			<div
-				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-100/10 text-cream-100/70"
+				class="tile-paper flex h-9 w-9 shrink-0 items-center justify-center text-cream-100/75"
 			>
 				<Calendar class="h-5 w-5" />
 			</div>
 			<div class="flex flex-col">
-				<span class="text-xs font-medium tracking-wide text-cream-100/40 uppercase">
+				<span class="text-xs font-medium tracking-wide text-cream-300/60 uppercase">
 					Aktueller Monat
 				</span>
 				<div class="flex items-baseline gap-1">
 					<span class="text-2xl font-semibold tracking-tight text-cream-100">
 						{VERBRAUCH_MONAT.toFixed(1)}
 					</span>
-					<span class="text-cream-200/60 text-xs font-medium">kWh</span>
+					<span class="text-xs font-medium text-cream-300/65">kWh</span>
 				</div>
 			</div>
 		</div>
 
 		<div class="flex items-center gap-3">
 			<div
-				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-100/5 text-cream-100/40"
+				class="tile-paper flex h-9 w-9 shrink-0 items-center justify-center text-cream-300/60"
 			>
 				<TrendingUp class="h-5 w-5" />
 			</div>
 			<div class="flex flex-col items-start">
-				<span class="text-xs font-medium tracking-wide text-cream-100/40 uppercase">
-					Max Tageswert				
+				<span class="text-xs font-medium tracking-wide text-cream-300/60 uppercase">
+					Max Tageswert
 				</span>
 				<div class="flex items-baseline gap-1">
-					<span class="text-2xl font-semibold tracking-tight text-cream-100/60">
+					<span class="text-2xl font-semibold tracking-tight text-cream-300/75">
 						{maxVerbrauch.toFixed(1)}
 					</span>
-					<span class="text-xs font-medium text-cream-100/30">kWh</span>
+					<span class="text-xs font-medium text-cream-500">kWh</span>
 				</div>
 			</div>
 		</div>
