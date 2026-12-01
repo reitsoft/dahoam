@@ -101,10 +101,10 @@
 
 		{#if d.pumpeAn}
 			<span
-				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-orange-500/20 px-2 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-orange-400/70 uppercase"
+				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-transparent px-2 py-1 text-[10px] font-bold tracking-wide whitespace-nowrap text-orange-400/70 uppercase"
 			>
 				<RefreshCw class="h-4 w-4 animate-[spin_2s_linear_infinite] stroke-3" />
-				Heizkreispumpe an
+				Heizkreispumpe
 			</span>
 		{/if}
 

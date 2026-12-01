@@ -12,7 +12,7 @@ export default defineConfig({
 			registerType: 'autoUpdate',
 			injectRegister: false,
 			devOptions: {
-				enabled: true,
+				enabled: false,
 				type: 'module'
 			},
 			manifest: {

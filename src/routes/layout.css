@@ -52,6 +52,10 @@ body {
   --color-orange-500: #e8632c;
   --color-cream-100: #d8ceb7;
   --font-handwriting: 'Caveat', cursive, sans-serif;
+
+  --radius-xl: 0.625rem;   /* Standard: 0.75rem */
+  --radius-2xl: 0.75rem;   /* Standard: 1rem */
+  --radius-3xl: 1rem;      /* Standard: 1.5rem */
 }
 
 @keyframes stripes-move {

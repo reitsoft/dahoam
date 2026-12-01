@@ -47,7 +47,7 @@
 					label: 'Lüften OK',
 					titel: 'Außenluft trocknet den Keller',
 					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
-					klasse: 'bg-teal-500/10 text-teal-500',
+					klasse: 'text-teal-500',
 					icon: CircleCheck,
 					pulse: false
 				};
@@ -56,7 +56,7 @@
 					label: 'Nicht lüften!',
 					titel: 'Kondensation an der Wand',
 					text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
-					klasse: 'bg-orange-500/10 text-orange-400',
+					klasse: 'text-orange-400',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -65,7 +65,7 @@
 					label: 'Lüften bringt nichts',
 					titel: 'Außenluft ist zu feucht',
 					text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
-					klasse: 'bg-orange-500/10 text-orange-400',
+					klasse: 'text-orange-400',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -74,7 +74,7 @@
 					label: 'Keine Daten',
 					titel: 'Keine Bewertung möglich',
 					text: 'Es fehlen gültige Außen- oder Kellerwerte.',
-					klasse: 'bg-cream-100/5 text-cream-100/40',
+					klasse: 'text-cream-100/40',
 					icon: CircleHelp,
 					pulse: false
 				};
