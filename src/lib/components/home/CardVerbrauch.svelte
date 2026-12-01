@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Sun, Zap } from '@lucide/svelte';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 
 	let { strom }: {
 		strom: {
@@ -29,20 +30,30 @@
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
-		<div class="flex flex-col justify-center pr-4 pl-2">
-			<div class="flex items-baseline gap-1.5">
-				<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(gesamt)}</span>
-				<span class="text-sm font-medium text-cream-300">kWh</span>
+		<div class="flex items-center gap-3 pr-4 pl-1">
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500/15">
+				<Zap class="h-5 w-5 stroke-3 text-orange-500" />
 			</div>
-			<span class="mt-0.5 truncate text-xs text-cream-100/50">Heute gesamt</span>
+			<div class="min-w-0">
+				<div class="flex items-baseline gap-1.5">
+					<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(gesamt)}</span>
+					<span class="text-sm font-medium text-cream-300">kWh</span>
+				</div>
+				<div class="truncate text-xs text-cream-100/50">Heute gesamt</div>
+			</div>
 		</div>
 
-		<div class="flex flex-col justify-center pl-4">
-			<div class="flex items-baseline gap-1.5 whitespace-nowrap">
-				<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(strom.kwhMonat)}</span>
-				<span class="text-sm font-medium text-cream-300">kWh</span>
+		<div class="flex items-center gap-3 pl-4">
+			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/15">
+				<CalendarDays class="h-5 w-5 stroke-3 text-teal-500" />
 			</div>
-			<span class="mt-0.5 truncate text-xs text-cream-100/50">Diesen Monat</span>
+			<div class="min-w-0">
+				<div class="flex items-baseline gap-1.5 whitespace-nowrap">
+					<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(strom.kwhMonat)}</span>
+					<span class="text-sm font-medium text-cream-300">kWh</span>
+				</div>
+				<div class="truncate text-xs text-cream-100/50">Diesen Monat</div>
+			</div>
 		</div>
 	</div>
 
@@ -53,14 +64,14 @@
 		aria-label="{fmt(pv)} kWh PV, {fmt(netz)} kWh Netz"
 	>
 		<div
-			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-orange-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream text-shadow-lg transition-[flex-grow] duration-500"
+			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-orange-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream-100 text-shadow-lg transition-[flex-grow] duration-500"
 			style="flex: {pvAnteil} 1 0%"
 		>
 			<Sun class="size-3.5 shrink-0" />
 			<span>{fmt(pv)} kWh{istDummy ? '*' : ''}</span>
 		</div>
 		<div
-			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-teal-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream text-shadow-lg transition-[flex-grow] duration-500"
+			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-teal-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream-100 text-shadow-lg transition-[flex-grow] duration-500"
 			style="flex: {netzAnteil} 1 0%"
 		>
 			<span>{fmt(netz)} kWh</span>
