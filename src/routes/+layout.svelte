@@ -1,6 +1,7 @@
 <!-- routes/+layout.svelte -->
 <script lang="ts">
 	import './layout.css';
+	import { onMount } from 'svelte';
 	import { pwaInfo } from 'virtual:pwa-info';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
 	import InstallPWA from '$lib/InstallPWA.svelte';
@@ -8,6 +9,7 @@
 	import AppNav from '$lib/components/AppNav.svelte';
 
 	let { children } = $props();
+	let appH = $state('100dvh');
 
 	let webManifestHref = $derived(pwaInfo?.webManifest?.href ?? '');
 
@@ -19,6 +21,29 @@
 			console.error('SW registration error', error);
 		}
 	});
+
+	onMount(() => {
+		const update = () => {
+			appH = `${Math.round(window.innerHeight)}px`;
+		};
+		update();
+
+		// Erster Start: Android korrigiert die Fenstergröße verzögert
+		const timers = [100, 300, 800, 1500].map((ms) => setTimeout(update, ms));
+
+		window.addEventListener('resize', update);
+		window.addEventListener('orientationchange', update);
+		window.addEventListener('pageshow', update);
+		document.addEventListener('visibilitychange', update);
+
+		return () => {
+			timers.forEach(clearTimeout);
+			window.removeEventListener('resize', update);
+			window.removeEventListener('orientationchange', update);
+			window.removeEventListener('pageshow', update);
+			document.removeEventListener('visibilitychange', update);
+		};
+	});
 </script>
 
 <svelte:head>
@@ -28,7 +53,8 @@
 	{/if}
 </svelte:head>
 
-<div class="flex h-dvh w-full flex-col overflow-hidden bg-navy-950 text-cream-100">
+<div class="flex w-full flex-col overflow-hidden bg-navy-950 text-cream-100"
+	style:height={appH}>
   <InstallPWA />
   
   <!-- Content nimmt den gesamten verbleibenden Platz ein -->
