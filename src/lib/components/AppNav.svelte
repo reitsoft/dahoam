@@ -18,7 +18,7 @@
 
 <nav
 	style="padding-bottom: env(safe-area-inset-bottom);"
-	class="card-paper z-50 flex min-h-16 w-full shrink-0 items-center justify-around rounded-none border-t border-ink-800"
+	class="z-50 flex w-full shrink-0 items-center justify-around border-t border-ink-800 bg-ink-900 pt-1.5 shadow-none"
 >
 	{#each items as item (item.href)}
 		{@const active =
@@ -29,7 +29,7 @@
 		<a
 			href={item.href}
 			aria-current={active ? 'page' : undefined}
-			class="flex min-w-16 flex-col items-center gap-1 transition-colors {active
+			class="flex min-w-16 flex-col items-center gap-1 py-1 transition-colors {active
 				? 'text-teal-500'
 				: 'text-cream-300/60 hover:text-cream-100'}"
 		>
