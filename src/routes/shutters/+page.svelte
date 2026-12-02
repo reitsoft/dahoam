@@ -57,62 +57,73 @@
 <Viewport>
 	<AppHeader title="Rollos" />
 
-	<main class="no-scrollbar flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto px-4 py-2">
+	<main class="no-scrollbar flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-4 py-2">
 		{#if isConnecting}
-			<div class="flex flex-1 flex-col items-center justify-center gap-3 text-cream-300/60">
+			<div class="flex flex-1 flex-col items-center justify-center gap-3 text-cream-300">
 				<LoaderCircle class="h-6 w-6 animate-spin text-teal-500" />
-				<span class="text-xs font-bold tracking-wider uppercase">Verbinde…</span>
+				<span class="text-sm">Verbinde…</span>
 			</div>
 		{:else}
-			{#each SHUTTER_LIST as shutter (shutter.id)}
-				<ShutterRow {shutter} />
-			{/each}
+			<!-- Eine gemeinsame Karte füllt die ganze Höhe, jede Zeile bekommt gleich viel Platz -->
+			<div class="card-paper flex flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-3">
+				{#each SHUTTER_LIST as shutter (shutter.id)}
+					<div class="flex flex-1 flex-col justify-center">
+						<ShutterRow {shutter} />
+					</div>
+				{/each}
+			</div>
 		{/if}
 	</main>
 
 	{#snippet footer()}
-		<footer class="shrink-0 bg-ink-950 p-4">
-			<div class="mx-auto grid w-full grid-cols-3 gap-3">
+		<footer class="shrink-0 px-4 pt-1 pb-2">
+			<div class="card-paper mx-auto grid w-full grid-cols-3 gap-2 p-2">
 				<button
 					type="button"
 					onclick={() => allTo(10, 'close')}
 					disabled={anyBusy()}
-					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-teal-500 active:bg-teal-700 disabled:opacity-60"
+					class="btn-round w-full rounded-2xl! py-2.5 active:scale-95 disabled:opacity-50"
 				>
-					{#if isClosingAll}
-						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-teal-500" />
-					{:else}
-						<ArrowDown class="mb-1 h-5 w-5 stroke-3 text-teal-500" />
-					{/if}
-					<span class="text-[9px] font-bold tracking-wider uppercase">Alle Runter</span>
+					<span class="flex flex-col items-center gap-1">
+						{#if isClosingAll}
+							<LoaderCircle class="h-5 w-5 animate-spin text-teal-500" />
+						{:else}
+							<ArrowDown class="h-5 w-5 stroke-3 text-teal-500" />
+						{/if}
+						<span class="text-[11px] font-medium">Alle runter</span>
+					</span>
 				</button>
 
 				<button
 					type="button"
 					onclick={stopAll}
 					disabled={anyBusy()}
-					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-orange-500 active:bg-orange-500/20 disabled:opacity-60"
+					class="btn-round w-full rounded-2xl! py-2.5 active:scale-95 disabled:opacity-50"
 				>
-					{#if isStoppingAll}
-						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-orange-500" />
-					{:else}
-						<Octagon class="mb-1 h-5 w-5 stroke-3 text-orange-500" />
-					{/if}
-					<span class="text-[9px] font-bold tracking-wider uppercase">Stop</span>
+					<span class="flex flex-col items-center gap-1">
+						{#if isStoppingAll}
+							<LoaderCircle class="h-5 w-5 animate-spin text-orange-500" />
+						{:else}
+							<Octagon class="h-5 w-5 stroke-3 text-orange-500" />
+						{/if}
+						<span class="text-[11px] font-medium">Stop</span>
+					</span>
 				</button>
 
 				<button
 					type="button"
 					onclick={() => allTo(100, 'open')}
 					disabled={anyBusy()}
-					class="tile-paper flex flex-col items-center justify-center rounded-full border border-ink-700 py-2.5 text-cream-100 transition-all hover:border-ink-600 active:scale-95 active:border-teal-500 active:bg-teal-700 disabled:opacity-60"
+					class="btn-round w-full rounded-2xl! py-2.5 active:scale-95 disabled:opacity-50"
 				>
-					{#if isOpeningAll}
-						<LoaderCircle class="mb-1 h-5 w-5 animate-spin text-teal-500" />
-					{:else}
-						<ArrowUp class="mb-1 h-5 w-5 stroke-3 text-teal-500" />
-					{/if}
-					<span class="text-[9px] font-bold tracking-wider uppercase">Alle Hoch</span>
+					<span class="flex flex-col items-center gap-1">
+						{#if isOpeningAll}
+							<LoaderCircle class="h-5 w-5 animate-spin text-teal-500" />
+						{:else}
+							<ArrowUp class="h-5 w-5 stroke-3 text-teal-500" />
+						{/if}
+						<span class="text-[11px] font-medium">Alle hoch</span>
+					</span>
 				</button>
 			</div>
 		</footer>

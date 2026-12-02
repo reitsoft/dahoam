@@ -87,14 +87,14 @@
 	}}
 />
 
-<div class="flex h-full w-full min-h-0 flex-col justify-center gap-1">
+<div class="flex h-full min-h-0 w-full flex-col justify-center gap-1">
 	<!-- Label über dem Slider -->
-	<span class="px-3 text-sm font-bold tracking-wide text-cream-100">
+	<span class="px-1 text-sm font-medium text-cream-100">
 		{shutter.name}
 	</span>
 
-	<!-- Slider -->
-	<div class="relative min-h-8 w-full flex-1 max-h-12">
+	<!-- Slider: Bedienfläche bleibt so hoch wie der Knob (h-10), der sichtbare Track ist schmal -->
+	<div class="relative h-10 w-full shrink-0">
 		<div
 			bind:this={sliderEl}
 			role="slider"
@@ -103,23 +103,32 @@
 			aria-valuemax={100}
 			aria-label={shutter.name}
 			tabindex="0"
-			class="absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-full border-4 border-ink-800 bg-ink-inset"
+			class="absolute inset-0 cursor-pointer touch-none"
 			onmousedown={(e) => handlePointerDown(e, sliderEl)}
 			ontouchstart={(e) => handlePointerDown(e, sliderEl)}
 			ontouchmove={(e) => handlePointerMove(e, sliderEl)}
 		>
+			<!-- Track: eingelassene, schmale Spur -->
 			<div
-				class="pointer-events-none absolute top-0 bottom-0 left-0 transition-[width] duration-150 ease-out {isMoving
-					? 'stripes'
-					: 'bg-teal-500'}"
-				style="width: {position}%;"
-			></div>
+				class="track-inset pointer-events-none absolute inset-x-0 top-1/2 h-6 -translate-y-1/2 overflow-hidden"
+			>
+				<div
+					class="absolute top-0 bottom-0 left-0 rounded-full transition-[width] duration-150 ease-out {isMoving
+						? 'stripes'
+						: 'bg-linear-to-r from-teal-700 to-teal-500'}"
+					style="width: {position}%;"
+				></div>
+			</div>
 		</div>
 
-		<!-- Knob -->
+		<!-- Knob: erhaben, hell, mit dunklem Punkt (orange, solange das Rollo fährt) -->
 		<div
-			class="pointer-events-none absolute top-1/2 h-10 w-10 rounded-full border-4 border-orange-500 bg-cream-100 transition-[left] duration-150 ease-out"
+			class="pointer-events-none absolute top-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-white to-[#c9ccd3] shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_2px_4px_rgb(6_7_10/0.5),0_6px_14px_rgb(6_7_10/0.45)] transition-[left] duration-150 ease-out"
 			style="left: {knobPosition(position)}%; transform: translate(-50%, -50%);"
-		></div>
+		>
+			<span
+				class="h-5 w-5 rounded-full transition-colors {isMoving ? 'bg-orange-500' : 'bg-ink-950'}"
+			></span>
+		</div>
 	</div>
 </div>
