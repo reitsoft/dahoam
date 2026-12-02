@@ -16,25 +16,40 @@
 	];
 </script>
 
-<nav
-	style="padding-bottom: env(safe-area-inset-bottom);"
-	class="card-paper z-50 flex w-full shrink-0 items-center justify-around rounded-none border-t border-ink-800 pt-1.5 shadow-none"
+<!-- Der Wrapper bleibt unsichtbar und hält nur den Abstand zu den Rändern,
+     dadurch schwebt die Leiste über dem Hintergrund. -->
+<div
+	class="z-50 w-full shrink-0 px-4 pt-2"
+	style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));"
 >
-	{#each items as item (item.href)}
-		{@const active =
-			item.href === '/'
-				? page.url.pathname === item.href
-				: page.url.pathname.startsWith(item.href)}
+	<nav aria-label="Hauptnavigation" class="card-raised flex h-16 items-stretch rounded-3xl! px-2">
+		{#each items as item (item.href)}
+			{@const active =
+				item.href === '/'
+					? page.url.pathname === item.href
+					: page.url.pathname.startsWith(item.href)}
 
-		<a
-			href={item.href}
-			aria-current={active ? 'page' : undefined}
-			class="flex min-w-16 flex-col items-center gap-1 py-1 transition-colors {active
-				? 'text-teal-500'
-				: 'text-cream-300/60 hover:text-cream-100'}"
-		>
-			<item.icon class="h-5 w-5 stroke-2" />
-			<span class="text-[11px] font-semibold tracking-wider uppercase">{item.label}</span>
-		</a>
-	{/each}
-</nav>
+			<a
+				href={item.href}
+				aria-label={item.label}
+				aria-current={active ? 'page' : undefined}
+				class="relative flex flex-1 items-center justify-center rounded-2xl transition-colors
+					{active ? 'text-cream-100' : 'text-cream-500 hover:text-cream-300'}"
+			>
+				{#if active}
+					<!-- Aktiv-Markierung am oberen Rand mit weichem Schein nach unten -->
+					<span
+						aria-hidden="true"
+						class="pointer-events-none absolute inset-x-2 top-0 h-10 rounded-b-3xl bg-linear-to-b from-teal-500/15 to-transparent"
+					></span>
+					<span
+						aria-hidden="true"
+						class="glow-accent absolute top-0 left-1/2 h-1 w-7 -translate-x-1/2 rounded-b-full bg-teal-500"
+					></span>
+				{/if}
+
+				<item.icon class="relative h-6 w-6 stroke-2" />
+			</a>
+		{/each}
+	</nav>
+</div>
