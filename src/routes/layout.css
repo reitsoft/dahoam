@@ -3,64 +3,52 @@
 @plugin '@tailwindcss/typography';
 
 /* ==========================================================================
-   Farbsystem "Material Dark"
-   Nach m2.material.io/design/color/dark-theme.html
-   - Background: #121212 (0dp)
-   - Surface: Background + weißes Overlay je nach Elevation
-       1dp 5% #1E1E1E · 2dp 7% #222222 · 4dp 9% #272727
-       6dp 11% #2C2C2C · 8dp 12% #2D2D2D · 24dp 16% #373737
-   - Primary/Secondary: entsättigt (200er-Töne), dunkler Text darauf
-   - Text: On-Surface mit 87 % / 60 % / 38 % Weiß
+   Farbsystem "Druck auf Papier"
+   Referenz: fast schwarzer Grund, anthrazitfarbene Kacheln, satte aber matte
+   Druckfarben (Cyan/Teal, Orange, Grün) wie gedruckt, ohne Glow und Glanz.
    ========================================================================== */
 
 :root {
   --nav-height: calc(4rem + env(safe-area-inset-bottom));
 
-  --radius-card: 4px;   /* Material-Standard; 0 = komplett rechteckig */
-  --radius-tile: 4px;
-  --shadow-rgb: 0 0 0;  /* nur noch für Komponenten, die es direkt nutzen */
+  --radius-card: 0.75rem;   /* Kartenradius, hier zentral ändern */
+  --radius-tile: 0.5rem;    /* Kacheln innerhalb einer Karte */
+  --shadow-rgb: 5 8 11;     /* Schattenfarbe #05080B */
 
-  /* Elevation-Flächen */
-  --surface-0: #121212;
-  --surface-1: #1e1e1e;
-  --surface-2: #222222;
-  --surface-4: #272727;
-  --surface-8: #2d2d2d;
+  /* Kartenverlauf: Anfang = Kartenfarbe #2B2A30, Ende = #1F1716 */
+  --card-gradient: linear-gradient(130deg, rgb(31, 31, 31) 40%, rgb(20, 20, 20) 90%);
 
-  --divider: rgb(255 255 255 / 0.12);
+  /* Papierkorn: feines weißes Rauschen, wirkt wie Druckoberfläche */
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @theme {
-  /* Neutrale Flächen (Elevation-Stufen) */
-  --color-ink-950: #121212;   /* Background, 0dp */
-  --color-ink-900: #1e1e1e;   /* Surface, 1dp (Karten) */
-  --color-ink-800: #2c2c2c;   /* 6dp: Hover, Trennflächen */
-  --color-ink-700: #373737;   /* 24dp: Rand, stärkerer Hover */
-  --color-ink-600: #4a4a4a;
-  --color-ink-inset: #272727; /* Kachel in Karte, 4dp (höher = heller) */
+  /* Neutrale Flächen (fast schwarz bis Anthrazit) */
+  --color-ink-950: #14171a;   /* App-Hintergrund #14171A */
+  --color-ink-900: #212126;   /* Karte #2B2A30 */
+  --color-ink-800: #37363c;   /* Trennlinien, Hover */
+  --color-ink-700: #43424a;   /* Rand, Hover */
+  --color-ink-600: #55545d;
+  --color-ink-inset: #212025; /* eingelassene Kachel, dunkler als die Karte */
 
-  /* Primary: Teal als 200er-Ton, sonst zu grell auf Dunkel */
-  --color-teal-500: #5bc0d2;  /* Primary */
-  --color-teal-700: #2f8798;  /* Primary dunkel (Varianten, gedrückt) */
+  /* Druckfarben, satt und matt (leicht entsättigt, kein Neon) */
+  --color-teal-500: #2a9db8;  /* Cyan/Teal: Primärfarbe, aktiv */
+  --color-teal-700: #1e7589;
+  --color-orange-500: #e2672f; /* Orange: Verbrauch, Heizung, Warnung */
+  --color-leaf-500: #7aa83a;  /* Grün: OK / positiv, nur bei Bedarf */
+  --color-leaf-700: #5a7f29;
+  --color-ink-blue: #2f5b78;  /* Blaue Hervorhebungskachel */
+  --color-ink-red: #c4402e;   /* Konturfarbe für Alarm */
 
-  /* Weitere Akzente, bewusst entsättigt */
-  --color-orange-500: #e8895a; /* Verbrauch, Heizung, Warnung */
-  --color-leaf-500: #a5c96b;   /* OK / positiv */
-  --color-leaf-700: #6f9440;
-  --color-ink-blue: #3a5a70;
-  --color-ink-red: #cf6679;    /* Material Error */
-
-  /* Text auf Flächen: On-Surface mit Emphasis-Stufen */
-  --color-cream-100: #e1e1e1;  /* High emphasis, 87 % */
-  --color-cream-300: #a0a0a0;  /* Medium emphasis, 60 % */
-  --color-cream-500: #6b6b6b;  /* Disabled / Hinweise, 38 % */
-
-  /* Text auf Primary/Secondary-Flächen (z. B. bg-teal-500) */
-  --color-on-primary: #000000;
+  /* Papierweiß für Text */
+  --color-cream-100: #dcd8cc;
+  --color-cream-300: #aaa79d;
+  --color-cream-500: #7c7a73;
 
   --font-handwriting: 'Caveat', cursive, sans-serif;
 
-  /* Kompatibilität */
+  /* Kompatibilität: alte Namen zeigen auf das neue System,
+     bestehende Komponenten ändern ihr Aussehen sofort. */
   --color-navy-950: var(--color-ink-950);
   --color-navy-900: var(--color-ink-900);
   --color-navy-800: var(--color-ink-800);
@@ -76,7 +64,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   overflow: hidden;
-  overscroll-behavior: none;
+  overscroll-behavior: none; /* verhindert Pull-to-Refresh/Bounce-Scroll auf iOS */
   background-color: var(--color-ink-950);
   color: var(--color-cream-100);
   -webkit-tap-highlight-color: transparent;
@@ -92,38 +80,64 @@ body {
 }
 
 /* ==========================================================================
-   Karten: Surface mit Elevation-Overlay, kein Schatten, kein Rand
+   Karten: flaches Papier mit Schatten
+   Fläche ohne Verlauf, feine Lichtkante oben, gestaffelter Schatten.
    ========================================================================== */
 
 @utility card-paper {
-  background-color: var(--surface-1);
+  background-color: var(--color-ink-900); /* Fallback */
+  background-image: var(--paper-grain), var(--card-gradient);
+  background-size: 160px 160px, 100% 100%;
   border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1px 2px rgb(var(--shadow-rgb) / 0.60),
+    0 4px 8px rgb(var(--shadow-rgb) / 0.45),
+    0 12px 24px rgb(var(--shadow-rgb) / 0.45);
 }
 
-/* Hervorgehobene Karten: gleiche Surface, Akzent als 2px-Kante links */
+/* Hervorgehobene Karte in matter Druckfarbe (wie die blaue Kachel im Bild) */
 @utility card-paper-blue {
-  background-color: var(--surface-1);
-  box-shadow: inset 2px 0 0 var(--color-ink-blue);
+  background-color: var(--color-ink-blue);
+  background-image: var(--paper-grain);
+  background-size: 160px 160px;
   border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.10),
+    0 1px 2px rgb(var(--shadow-rgb) / 0.60),
+    0 4px 8px rgb(var(--shadow-rgb) / 0.45),
+    0 12px 24px rgb(var(--shadow-rgb) / 0.45);
 }
 
 @utility card-paper-teal {
-  background-color: var(--surface-1);
-  box-shadow: inset 2px 0 0 var(--color-teal-500);
+  background-color: var(--color-teal-700);
+  background-image: var(--paper-grain);
+  background-size: 160px 160px;
   border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.10),
+    0 1px 2px rgb(var(--shadow-rgb) / 0.60),
+    0 4px 8px rgb(var(--shadow-rgb) / 0.45),
+    0 12px 24px rgb(var(--shadow-rgb) / 0.45);
 }
 
-/* Alarmkarte: Kontur in Error-Farbe */
+/* Alarmkarte mit roter Kontur (wie im Bild) */
 @utility card-paper-alert {
-  background-color: var(--surface-1);
-  box-shadow: inset 0 0 0 1px var(--color-ink-red);
+  background-color: var(--color-ink-900); /* Fallback */
+  background-image: var(--paper-grain), var(--card-gradient);
+  background-size: 160px 160px, 100% 100%;
   border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 0 0 1px var(--color-ink-red),
+    0 4px 8px rgb(var(--shadow-rgb) / 0.45),
+    0 12px 24px rgb(var(--shadow-rgb) / 0.45);
 }
 
-/* Kachel in einer Karte: höhere Elevation, also heller als die Karte */
+/* Kachel in einer Karte (z. B. Preis-Chip, Icon-Fläche): eingelassen statt erhaben */
 @utility tile-paper {
-  background-color: var(--surface-4);
+  background-color: var(--color-ink-inset);
   border-radius: var(--radius-tile);
+  box-shadow: inset 0 1px 2px rgb(var(--shadow-rgb) / 0.45);
 }
 
 @utility stripes {
@@ -163,18 +177,21 @@ body {
 
 @keyframes glow-pulse {
   0%, 100% {
-    transform: scale(0.97);
-    opacity: 0.3;
+    transform: scale(0.94);
+    opacity: 0.4;
   }
   50% {
-    transform: scale(1.04);
-    opacity: 0.6;
+    transform: scale(1.11);
+    opacity: 0.82;
   }
 }
 
 @utility card-spin-shell {
   border-radius: var(--radius-card);
-  background-color: var(--surface-1);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.60),
+    0 4px 8px rgb(var(--shadow-rgb) / 0.45),
+    0 12px 24px rgb(var(--shadow-rgb) / 0.45);
 }
 
 @utility border-spin {
