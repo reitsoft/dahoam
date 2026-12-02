@@ -63,6 +63,9 @@
   --color-navy-950: var(--color-ink-950);
   --color-navy-900: var(--color-ink-900);
   --color-navy-800: var(--color-ink-800);
+
+
+  --animate-pulse-scale: pulse-scale 1.6s ease-in-out infinite;
 }
 
 /* ==========================================================================
@@ -303,6 +306,18 @@ body {
     opacity: 0.82;
   }
 }
+
+@keyframes pulse-scale {
+		0%,
+		100% {
+			opacity: 0.5;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.12);
+		}
+	}
 
 @utility card-spin-shell {
   border-radius: var(--radius-card);

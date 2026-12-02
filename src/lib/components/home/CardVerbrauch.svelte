@@ -30,32 +30,36 @@
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
-		<div class="flex items-center gap-3 pr-4 pl-1">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500/15">
-				<Zap class="h-5 w-5 stroke-3 text-orange-500" />
-			</div>
-			<div class="min-w-0">
-				<div class="flex items-baseline gap-1.5">
-					<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(gesamt)}</span>
-					<span class="text-sm font-medium text-cream-300">kWh</span>
-				</div>
-				<div class="truncate text-xs text-cream-100/50">Heute gesamt</div>
-			</div>
+	<div class="flex items-center gap-3 pr-4 pl-1">
+		<div
+			class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center text-cream-100/75"
+		>
+			<Zap class="h-6 w-6" />
 		</div>
-
-		<div class="flex items-center gap-3 pl-4">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/15">
-				<CalendarDays class="h-5 w-5 stroke-3 text-teal-500" />
+		<div class="min-w-0">
+			<div class="flex items-baseline gap-1.5">
+				<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(gesamt)}</span>
+				<span class="text-sm font-medium text-cream-300">kWh</span>
 			</div>
-			<div class="min-w-0">
-				<div class="flex items-baseline gap-1.5 whitespace-nowrap">
-					<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(strom.kwhMonat)}</span>
-					<span class="text-sm font-medium text-cream-300">kWh</span>
-				</div>
-				<div class="truncate text-xs text-cream-100/50">Diesen Monat</div>
-			</div>
+			<div class="truncate text-xs text-cream-100/50">Heute gesamt</div>
 		</div>
 	</div>
+
+	<div class="flex items-center gap-3 pl-4">
+		<div
+			class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center text-cream-100/75"
+		>
+			<CalendarDays class="h-6 w-6" />
+		</div>
+		<div class="min-w-0">
+			<div class="flex items-baseline gap-1.5 whitespace-nowrap">
+				<span class="text-2xl leading-tight font-bold text-cream-100">{fmt(strom.kwhMonat)}</span>
+				<span class="text-sm font-medium text-cream-300">kWh</span>
+			</div>
+			<div class="truncate text-xs text-cream-100/50">Diesen Monat</div>
+		</div>
+	</div>
+</div>
 
 	<!-- PV / Netz Balken: beide Seiten immer sichtbar, mit Mindestbreite -->
 	<div

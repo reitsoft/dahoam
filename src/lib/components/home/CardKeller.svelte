@@ -289,29 +289,29 @@
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
-		<div class="flex items-center gap-3">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-500/15">
-				<Thermometer class="h-5 w-5 stroke-3 text-teal-500" />
-			</div>
-			<div>
-				<div class="text-2xl font-bold text-cream-100">
-					{keller?.temperature != null ? keller.temperature.toFixed(1) : '–'}°
-				</div>
-				<div class="text-xs text-cream-100/50">Temperatur</div>
-			</div>
+	<div class="flex items-center gap-3">
+		<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
+			<Thermometer class="h-6 w-6 text-cream-100/75" />
 		</div>
-		<div class="flex items-center gap-3 pl-4">
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-blue/30">
-				<Droplet class="h-5 w-5 stroke-3 text-teal-500" />
+		<div>
+			<div class="text-2xl font-bold text-cream-100">
+				{keller?.temperature != null ? keller.temperature.toFixed(1) : '–'}°
 			</div>
-			<div>
-				<div class="text-2xl font-bold text-cream-100">
-					{keller?.humidity != null ? keller.humidity : '–'}%
-				</div>
-				<div class="text-xs text-cream-100/50">Feuchtigkeit</div>
-			</div>
+			<div class="text-xs text-cream-100/50">Temperatur</div>
 		</div>
 	</div>
+	<div class="flex items-center gap-3 pl-4">
+		<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
+			<Droplet class="h-6 w-6 text-cream-100/75" />
+		</div>
+		<div>
+			<div class="text-2xl font-bold text-cream-100">
+				{keller?.humidity != null ? keller.humidity : '–'}%
+			</div>
+			<div class="text-xs text-cream-100/50">Feuchtigkeit</div>
+		</div>
+	</div>
+</div>
 </div>
 
 <!-- Bottom-Drawer (an <body> gehängt) -->

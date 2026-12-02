@@ -122,46 +122,40 @@
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
-		<div class="flex items-center gap-3">
-			<button
-				type="button"
-				onclick={() => (heizungOffen = true)}
-				aria-label="Heizungsdetails anzeigen"
-				aria-haspopup="dialog"
-				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 {d.kompressorAn
-					? 'bg-orange-500/15'
-					: 'bg-teal-500/15'}"
-			>
-				<Thermometer
-					class="h-5 w-5 stroke-3 {d.kompressorAn
-						? 'animate-pulse text-orange-500'
-						: 'text-teal-500'}"
-				/>
-			</button>
-			<div>
-				<div class="text-2xl font-bold text-cream-100">{fmt(d.raumTemp)}°</div>
-				<div class="text-xs text-cream-100/50">Temperatur</div>
-			</div>
-		</div>
-
-		<div class="flex items-center gap-3 pl-4">
-			<div
-				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors {d.warmwasserAufbereitung
-					? 'bg-orange-500/15'
-					: 'bg-teal-500/15'}"
-			>
-				<Droplets
-					class="h-5 w-5 stroke-3 {d.warmwasserAufbereitung
-						? 'animate-pulse text-orange-500'
-						: 'text-teal-500'}"
-				/>
-			</div>
-			<div>
-				<div class="text-2xl font-bold text-cream-100">{fmt(d.warmwasserTemp)}°</div>
-				<div class="text-xs text-cream-100/50">Warmwasser</div>
-			</div>
+	<div class="flex items-center gap-3">
+		<!-- Interaktiv: öffnet die Heizungsdetails -->
+		<button
+			type="button"
+			onclick={() => (heizungOffen = true)}
+			aria-label="Heizungsdetails anzeigen"
+			aria-haspopup="dialog"
+			class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center border border-ink-700 transition hover:border-ink-600 active:scale-95 active:bg-orange-500/20"
+		>
+			<Thermometer
+				class="h-6 w-6 {d.kompressorAn ? 'animate-pulse-scale text-orange-500': 'text-cream-100/75'}"
+			/>
+		</button>
+		<div>
+			<div class="text-2xl font-bold text-cream-100">{fmt(d.raumTemp)}°</div>
+			<div class="text-xs text-cream-100/50">Temperatur</div>
 		</div>
 	</div>
+
+	<div class="flex items-center gap-3 pl-4">
+		<!-- Statusanzeige (nicht interaktiv): pulsiert orange bei Warmwasserbereitung -->
+		<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
+			<Droplets
+				class="h-6 w-6 {d.warmwasserAufbereitung
+					? 'animate-pulse-scale text-orange-500'
+					: 'text-cream-100/75'}"
+			/>
+		</div>
+		<div>
+			<div class="text-2xl font-bold text-cream-100">{fmt(d.warmwasserTemp)}°</div>
+			<div class="text-xs text-cream-100/50">Warmwasser</div>
+		</div>
+	</div>
+</div>
 </div>
 
 <Drawer bind:open={heizungOffen} title="Heizung">
