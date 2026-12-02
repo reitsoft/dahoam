@@ -19,10 +19,10 @@
 <!-- Der Wrapper bleibt unsichtbar und hält nur den Abstand zu den Rändern,
      dadurch schwebt die Leiste über dem Hintergrund. -->
 <div
-	class="z-50 w-full shrink-0 px-4 pt-2"
-	style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));"
+	class="z-50 w-full shrink-0 px-3 pt-1"
+	style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));"
 >
-	<nav aria-label="Hauptnavigation" class="card-raised flex h-16 items-stretch rounded-3xl! px-2">
+	<nav aria-label="Hauptnavigation" class="card-raised flex h-14 items-stretch rounded-2xl! px-1.5">
 		{#each items as item (item.href)}
 			{@const active =
 				item.href === '/'
@@ -40,7 +40,7 @@
 					<!-- Aktiv-Markierung am oberen Rand mit weichem Schein nach unten -->
 					<span
 						aria-hidden="true"
-						class="pointer-events-none absolute inset-x-2 top-0 h-10 rounded-b-3xl bg-linear-to-b from-teal-500/15 to-transparent"
+						class="pointer-events-none absolute inset-x-2 top-0 h-8 rounded-b-2xl bg-linear-to-b from-teal-500/15 to-transparent"
 					></span>
 					<span
 						aria-hidden="true"

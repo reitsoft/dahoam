@@ -16,12 +16,11 @@
 <Viewport>
     <AppHeader title="Dahoam is Dahoam" />
 
-    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-3 no-scrollbar">
+    <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-2 no-scrollbar">
         <CardVerbrauch strom={data.strom} />
         <CardHaus initial={data.haus} />
         <CardBad initial={data.luefter.status} />
         <CardKeller />
-        <!-- Übergabe des Haustür-Status an die Komponente -->
         <CardHaustuer klingelAktivInitial={data.haustuer.klingelAktiv} mutedUntilInitial={data.haustuer.mutedUntil} />
     </div>
 </Viewport>

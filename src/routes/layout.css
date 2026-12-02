@@ -94,6 +94,16 @@ body {
   outline-offset: 2px;
 }
 
+/* Scrollbalken ausblenden, Scrollen bleibt möglich */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Karten: weiche, erhabene Fläche
    Dünne Lichtkante statt Rahmen, ein ruhiger Schatten nach unten.
