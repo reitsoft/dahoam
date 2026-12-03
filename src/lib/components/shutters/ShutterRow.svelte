@@ -85,7 +85,7 @@
 	</span>
 
 	<div class="flex items-center gap-2.5">
-		<SquareMenu class="h-5 w-5 shrink-0 text-cream-300/60" />
+		<!-- <SquareMenu class="h-5 w-5 shrink-0 text-cream-300/60" /> -->
 
 		<!-- Bedienfläche so hoch wie der Knopf -->
 		<div
@@ -150,6 +150,6 @@
 	</div>
 </div>
 
-		<Square class="h-5 w-5 shrink-0 text-cream-300/60" />
+		<!-- <Square class="h-5 w-5 shrink-0 text-cream-300/60" /> -->
 	</div>
 </div>
