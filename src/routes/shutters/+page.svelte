@@ -65,13 +65,13 @@
 			</div>
 		{:else}
 			<!-- Eine gemeinsame Karte füllt die ganze Höhe, jede Zeile bekommt gleich viel Platz -->
-			<div class="card-paper flex flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-3">
-				{#each SHUTTER_LIST as shutter (shutter.id)}
-					<div class="flex flex-1 flex-col justify-center">
-						<ShutterRow {shutter} />
-					</div>
-				{/each}
-			</div>
+			<div class="card-paper flex flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-3 py-2">
+	{#each SHUTTER_LIST as shutter (shutter.id)}
+		<div class="flex min-h-0 flex-1 flex-col justify-center py-1">
+			<ShutterRow {shutter} />
+		</div>
+	{/each}
+</div>
 		{/if}
 	</main>
 
