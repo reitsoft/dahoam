@@ -61,12 +61,13 @@
 	</div>
 </div>
 
-	<!-- PV / Netz Balken: beide Seiten immer sichtbar, mit Mindestbreite -->
-	<div
-		class="flex h-7 w-full overflow-hidden rounded-full bg-ink-inset"
-		role="img"
-		aria-label="{fmt(pv)} kWh PV, {fmt(netz)} kWh Netz"
-	>
+<!-- PV / Netz Balken: flacher Balken in eingelassener Spur -->
+<div
+	class="tile-paper h-9 w-full rounded-full border border-ink-800 p-1"
+	role="img"
+	aria-label="{fmt(pv)} kWh PV, {fmt(netz)} kWh Netz"
+>
+	<div class="flex h-full w-full overflow-hidden rounded-full">
 		<div
 			class="flex min-w-[5.5rem] items-center justify-center gap-1.5 overflow-hidden bg-orange-500/90 px-2.5 text-sm font-semibold whitespace-nowrap text-cream-100 text-shadow-lg transition-[flex-grow] duration-500"
 			style="flex: {pvAnteil} 1 0%"
@@ -82,4 +83,5 @@
 			<Zap class="size-3.5 shrink-0" />
 		</div>
 	</div>
+</div>
 </div>

@@ -2,14 +2,14 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import House from '@lucide/svelte/icons/house';
-	import PanelsTopLeft from '@lucide/svelte/icons/panels-top-left';
 	import Zap from '@lucide/svelte/icons/zap';
 	import WashingMachine from '@lucide/svelte/icons/washing-machine';
 	import School from '@lucide/svelte/icons/school';
+	import SquareMenu from '@lucide/svelte/icons/square-menu';
 
 	const items = [
 		{ href: resolve('/'), label: 'Haus', icon: House },
-		{ href: resolve('/shutters'), label: 'Rollos', icon: PanelsTopLeft },
+		{ href: resolve('/shutters'), label: 'Rollos', icon: SquareMenu },
 		{ href: resolve('/energy'), label: 'Energie', icon: Zap },
 		{ href: resolve('/geraete'), label: 'Geräte', icon: WashingMachine },
 		{ href: resolve('/school'), label: 'Schule', icon: School }

@@ -111,10 +111,10 @@
 				onclick={() => (wetterOffen = true)}
 				aria-label="Wetter anzeigen"
 				aria-haspopup="dialog"
-				class="tile-paper flex items-center gap-1.5 px-2.5 py-1 transition-transform active:scale-95"
+				class="tile-paper flex items-center gap-1.5 pl-3 pr-2 py-1 transition-transform active:scale-95"
 			>
 				<span
-					class="text-sm font-semibold tracking-wider uppercase"
+					class="text-[15px] font-semibold tracking-wider uppercase"
 					style:color={aussenFarbe(d.aussenTemp)}>{fmt(d.aussenTemp)}°</span
 				>
 			</button>

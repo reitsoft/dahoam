@@ -3,9 +3,10 @@
 	import { untrack } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-	import FingerprintPattern from '@lucide/svelte/icons/fingerprint-pattern';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import X from '@lucide/svelte/icons/x';
 	import { startAuthentication } from '@simplewebauthn/browser';
 
 	// Zustand für den Klingel-Switch (true = Klingel an, false = Klingel deaktiviert)
@@ -41,6 +42,28 @@
 		Math.max(tuerTrackBreite - TUER_KNOB_GROESSE - TUER_TRACK_PADDING * 2, 0)
 	);
 	let tuerFortschritt = $derived(tuerMaxDrag > 0 ? tuerDragX / tuerMaxDrag : 0);
+
+	// Fehler-Popup
+	let fehlerOffen = $state(false);
+
+	// Alle aktuellen Fehlermeldungen mit Quelle
+	const fehlerListe = $derived.by(() => {
+		const liste: { quelle: string; text: string }[] = [];
+		if (tuerFehler) liste.push({ quelle: 'Türöffner', text: tuerFehler });
+		if (klingelFehler) liste.push({ quelle: 'Klingel', text: klingelFehler });
+		return liste;
+	});
+
+	// Popup schließen, sobald keine Fehler mehr vorliegen (z. B. nach erfolgreichem Versuch)
+	$effect(() => {
+		if (fehlerListe.length === 0) fehlerOffen = false;
+	});
+
+	function fehlerLoeschen() {
+		tuerFehler = '';
+		klingelFehler = '';
+		fehlerOffen = false;
+	}
 
 	function onTuerPointerDown(e: PointerEvent) {
 		if (tuerEntriegelt) return;
@@ -170,48 +193,58 @@
 	});
 </script>
 
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (fehlerOffen = false)} />
+
 <!-- Haustür Card -->
 <div class="card-paper flex h-full flex-col justify-center gap-3 p-3">
-	<!-- Kopfzeile mit Titel, Klingel-Switch (oben mittig) und Bio-ID Badge -->
-	<div class="flex items-center justify-between px-1">
+	<!-- Kopfzeile: Titel, Klingel-Badge (mittig) und Status-Badge -->
+	<div class="grid grid-cols-[1fr_auto_1fr] items-center px-1">
 		<span class="pl-1 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Haustür</span>
 
-		<!-- Klingel-Deaktivierungs-Switch (oben mittig platziert) -->
+		<!-- Klingel-Badge: bei stumm geschalteter Klingel mit orangener Outline -->
 		<button
 			type="button"
 			onclick={toggleKlingel}
 			disabled={klingelBusy}
-			class="tile-paper flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors disabled:opacity-50 {klingelAktiv
-				? 'border-teal-700 text-teal-500'
-				: 'border-orange-500/40 text-orange-500'}"
+			class="flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase ring-inset transition-[opacity,background-color,box-shadow] active:opacity-70 disabled:opacity-50 {klingelAktiv
+				? 'bg-teal-500/15 text-teal-500'
+				: 'bg-orange-500/15 text-orange-500 ring-1 ring-orange-500'}"
 			title={klingelAktiv
 				? 'Klingel ist aktiv (Klick: für 8 Stunden stummschalten)'
 				: `Klingel ist stumm bis ${mutedBisText} (Klick: wieder aktivieren)`}
 		>
 			{#if klingelAktiv}
-				<Bell class="h-3.5 w-3.5" />
-				<span class="text-[10px] font-semibold tracking-wider uppercase">Klingel ist an</span>
+				<Bell class="h-4 w-4 shrink-0 stroke-2" />
+				Klingel ist an
 			{:else}
-				<BellOff class="h-3.5 w-3.5" />
-				<span class="text-[10px] font-semibold tracking-wider uppercase"
-					>Aus bis {mutedBisText}</span
-				>
+				<BellOff class="h-4 w-4 shrink-0 stroke-2" />
+				Aus bis {mutedBisText}
 			{/if}
 		</button>
-		{#if klingelFehler}
-			<p class="px-2 text-xs text-orange-500">{klingelFehler}</p>
-		{/if}
 
-		<!-- Biometrie-Indikator Badge -->
-		<div
-			class="tile-paper flex items-center gap-1.5 rounded-full px-2.5 py-1 text-cream-300/70"
-		>
-			<FingerprintPattern class="h-3.5 w-3.5 text-teal-500" />
-			<span class="text-[10px] font-semibold tracking-wider uppercase">Bio-ID</span>
-		</div>
+		<!-- Status-Icon: OK oder Warnung (Tipp auf die Warnung öffnet das Fehler-Popup) -->
+		{#if fehlerListe.length === 0}
+			<div
+				role="status"
+				aria-label="Status OK"
+				class="flex h-7 w-7 items-center justify-center justify-self-end rounded-full bg-teal-500/15 text-teal-500"
+			>
+				<Check class="h-4 w-4 stroke-3" />
+			</div>
+		{:else}
+			<button
+				type="button"
+				onclick={() => (fehlerOffen = true)}
+				aria-haspopup="dialog"
+				aria-expanded={fehlerOffen}
+				aria-label="Fehlermeldungen anzeigen"
+				class="flex h-7 w-7 items-center justify-center justify-self-end rounded-full bg-orange-500/15 text-orange-500 transition-opacity active:opacity-70"
+			>
+				<TriangleAlert class="h-4 w-4 stroke-2" />
+			</button>
+		{/if}
 	</div>
 
-	<!-- Slider (Slide to Unlock) -->
 	<!-- Slider (Slide to Unlock) -->
 	<div
 		bind:clientWidth={tuerTrackBreite}
@@ -256,7 +289,60 @@
 			{/if}
 		</button>
 	</div>
-	{#if tuerFehler}
-		<p class="px-2 text-xs text-orange-500">{tuerFehler}</p>
-	{/if}
 </div>
+
+<!-- Fehler-Popup -->
+{#if fehlerOffen && fehlerListe.length > 0}
+	<div class="fixed inset-0 z-50 flex items-center justify-center p-6">
+		<!-- Hintergrund: Tipp schließt -->
+		<button
+			type="button"
+			class="absolute inset-0 bg-ink-950/70"
+			aria-label="Schließen"
+			onclick={() => (fehlerOffen = false)}
+		></button>
+
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Fehlermeldungen"
+			class="card-raised relative flex w-full max-w-sm flex-col gap-3 p-4"
+		>
+			<div class="flex items-center justify-between">
+				<div class="flex items-center gap-2 text-orange-500">
+					<TriangleAlert class="h-4 w-4 stroke-2" />
+					<span class="text-xs font-bold tracking-wide uppercase">Fehler</span>
+				</div>
+				<button
+					type="button"
+					onclick={() => (fehlerOffen = false)}
+					aria-label="Schließen"
+					class="text-cream-300/70 active:opacity-70"
+				>
+					<X class="h-5 w-5" />
+				</button>
+			</div>
+
+			<ul class="flex flex-col gap-2">
+				{#each fehlerListe as f (f.quelle)}
+					<li class="tile-paper px-3 py-2">
+						<span
+							class="block text-[10px] font-semibold tracking-wider text-cream-300/60 uppercase"
+						>
+							{f.quelle}
+						</span>
+						<span class="text-sm break-words text-cream-100">{f.text}</span>
+					</li>
+				{/each}
+			</ul>
+
+			<button
+				type="button"
+				onclick={fehlerLoeschen}
+				class="btn-round w-full rounded-2xl! py-2 text-xs font-medium active:scale-95"
+			>
+				Meldungen löschen
+			</button>
+		</div>
+	</div>
+{/if}

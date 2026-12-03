@@ -2,8 +2,8 @@
 	import { onDestroy, tick } from 'svelte';
 	import BatteryFull from '@lucide/svelte/icons/battery-full';
 	import BatteryLow from '@lucide/svelte/icons/battery-low';
-	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Check from '@lucide/svelte/icons/check';
+	import QuestionMark from '@lucide/svelte/icons/question-mark';
 	import Droplet from '@lucide/svelte/icons/droplet';
 	import Thermometer from '@lucide/svelte/icons/thermometer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -40,49 +40,49 @@
 
 	// Darstellung je Status (Badge + Bewertungsbox im Drawer)
 	const badge = $derived.by(() => {
-	switch (lueften?.status) {
-		case 'ok':
-			return {
-				label: 'Lüften OK',
-				titel: 'Außenluft trocknet den Keller',
-				text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
-				klasse: 'text-teal-500',
-				bg: 'bg-teal-500/15',
-				icon: CircleCheck,
-				pulse: false
-			};
-		case 'kondensation':
-			return {
-				label: 'Nicht lüften!',
-				titel: 'Kondensation an der Wand',
-				text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
-				klasse: 'text-orange-500',
-				bg: 'bg-orange-500/15',
-				icon: TriangleAlert,
-				pulse: true
-			};
-		case 'befeuchtend':
-			return {
-				label: 'Lüften bringt nichts',
-				titel: 'Außenluft ist zu feucht',
-				text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
-				klasse: 'text-orange-500',
-				bg: 'bg-orange-500/15',
-				icon: TriangleAlert,
-				pulse: true
-			};
-		default:
-			return {
-				label: 'Keine Daten',
-				titel: 'Keine Bewertung möglich',
-				text: 'Es fehlen gültige Außen- oder Kellerwerte.',
-				klasse: 'text-cream-300/60',
-				bg: 'bg-cream-300/10',
-				icon: CircleHelp,
-				pulse: false
-			};
-	}
-});
+		switch (lueften?.status) {
+			case 'ok':
+				return {
+					label: 'Lüften OK',
+					titel: 'Außenluft trocknet den Keller',
+					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
+					klasse: 'text-teal-500',
+					bg: 'bg-teal-500/15',
+					icon: Check,
+					pulse: false
+				};
+			case 'kondensation':
+				return {
+					label: 'Nicht lüften!',
+					titel: 'Kondensation an der Wand',
+					text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
+					klasse: 'text-orange-500',
+					bg: 'bg-orange-500/15',
+					icon: TriangleAlert,
+					pulse: true
+				};
+			case 'befeuchtend':
+				return {
+					label: 'Lüften bringt nichts',
+					titel: 'Außenluft ist zu feucht',
+					text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
+					klasse: 'text-orange-500',
+					bg: 'bg-orange-500/15',
+					icon: TriangleAlert,
+					pulse: true
+				};
+			default:
+				return {
+					label: 'Keine Daten',
+					titel: 'Keine Bewertung möglich',
+					text: 'Es fehlen gültige Außen- oder Kellerwerte.',
+					klasse: 'text-cream-300/60',
+					bg: 'bg-cream-300/10',
+					icon: QuestionMark,
+					pulse: false
+				};
+		}
+	});
 
 	// ---------------------------------------------------------------------
 	// Detail-Werte für den Drawer
@@ -242,7 +242,8 @@
 
 <!-- Keller -->
 <div class="card-paper flex h-full flex-col justify-between gap-2 p-3">
-	<div class="relative flex items-center">
+	<!-- Kopfzeile: Grid mit zwei gleich breiten Außenspalten, der Badge sitzt exakt mittig -->
+	<div class="grid grid-cols-[1fr_auto_1fr] items-center">
 		<span class="pl-2 text-xs font-bold tracking-wide text-cream-100/50 uppercase">Keller</span>
 
 		<button
@@ -251,7 +252,7 @@
 			onclick={oeffnen}
 			aria-haspopup="dialog"
 			aria-expanded={offen}
-			class="absolute left-1/2 flex h-6 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase transition-[opacity,background-color] active:opacity-70 {badge.klasse} {badge.bg}"
+			class="flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase transition-[opacity,background-color] active:opacity-70 {badge.klasse} {badge.bg}"
 			title={lueften
 				? `Taupunkt außen ${lueften.tpAussenC.toFixed(1)} °C · Keller ${lueften.tpKellerC.toFixed(1)} °C · Wandabstand ${lueften.abstandK.toFixed(1)} K`
 				: undefined}
@@ -261,7 +262,7 @@
 		</button>
 
 		{#if keller?.batteryPercent != null}
-			<div class="relative ml-auto">
+			<div class="relative justify-self-end">
 				<button
 					type="button"
 					onclick={showTooltip}
@@ -289,29 +290,29 @@
 	</div>
 
 	<div class="grid grid-cols-2 divide-x divide-ink-800">
-	<div class="flex items-center gap-3">
-		<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
-			<Thermometer class="h-6 w-6 text-cream-100/75" />
-		</div>
-		<div>
-			<div class="text-2xl font-bold text-cream-100">
-				{keller?.temperature != null ? keller.temperature.toFixed(1) : '–'}°
+		<div class="flex items-center gap-3">
+			<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
+				<Thermometer class="h-6 w-6 text-cream-100/75" />
 			</div>
-			<div class="text-xs text-cream-100/50">Temperatur</div>
+			<div>
+				<div class="text-2xl font-bold text-cream-100">
+					{keller?.temperature != null ? keller.temperature.toFixed(1) : '–'}°
+				</div>
+				<div class="text-xs text-cream-100/50">Temperatur</div>
+			</div>
+		</div>
+		<div class="flex items-center gap-3 pl-4">
+			<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
+				<Droplet class="h-6 w-6 text-cream-100/75" />
+			</div>
+			<div>
+				<div class="text-2xl font-bold text-cream-100">
+					{keller?.humidity != null ? keller.humidity : '–'}%
+				</div>
+				<div class="text-xs text-cream-100/50">Feuchtigkeit</div>
+			</div>
 		</div>
 	</div>
-	<div class="flex items-center gap-3 pl-4">
-		<div class="tile-paper flex h-11 w-11 shrink-0 items-center justify-center">
-			<Droplet class="h-6 w-6 text-cream-100/75" />
-		</div>
-		<div>
-			<div class="text-2xl font-bold text-cream-100">
-				{keller?.humidity != null ? keller.humidity : '–'}%
-			</div>
-			<div class="text-xs text-cream-100/50">Feuchtigkeit</div>
-		</div>
-	</div>
-</div>
 </div>
 
 <!-- Bottom-Drawer (an <body> gehängt) -->
