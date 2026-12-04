@@ -415,7 +415,7 @@
 	}
 
     .sensor-glass {
-    background: rgb(0 0 0 / 0.1);
+    background: rgba(124, 124, 124, 0.05);
     border: 1px solid rgb(255 255 255 / 0.14);
 
 
