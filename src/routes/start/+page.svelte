@@ -9,6 +9,7 @@
 	import Verbrauch from '$lib/components/home/Verbrauch.svelte';
 	import Waerme from '$lib/components/home/Waerme.svelte';
 	import Tuer from '$lib/components/home/Tuer.svelte';
+	import Bad from '$lib/components/home/Bad.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -80,15 +81,13 @@
 				/>
 			</div>
 		{:else if aktiv === 'bad'}
-			<div role="tabpanel" id="panel-bad" aria-labelledby="tab-bad" class="flex flex-col gap-3">
-				<h2 class="px-1 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Bad</h2>
-
-				<div class="card-paper p-3">
-					<p class="text-sm text-cream-300">Platzhalter: Temperatur und Feuchtigkeit</p>
-				</div>
-				<div class="card-paper p-3">
-					<p class="text-sm text-cream-300">Platzhalter: Lüfter-Modus</p>
-				</div>
+			<div
+				role="tabpanel"
+				id="panel-bad"
+				aria-labelledby="tab-bad"
+				class="flex h-full min-h-full w-full flex-1 flex-col"
+			>
+				<Bad initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }} />
 			</div>
 		{:else if aktiv === 'keller'}
 			<div
