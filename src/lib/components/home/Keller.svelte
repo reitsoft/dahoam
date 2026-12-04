@@ -52,7 +52,6 @@
 					titel: 'Außenluft trocknet den Keller',
 					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
 					klasse: 'text-teal-500',
-					ring: 'rgb(42 157 184 / 0.55)',
 					icon: Check,
 					pulse: false
 				};
@@ -62,7 +61,6 @@
 					titel: 'Kondensation an der Wand',
 					text: 'Der Taupunkt der Außenluft liegt zu nah an der Kellertemperatur. Der Wasserdampf kann an der Wand kondensieren.',
 					klasse: 'text-orange-500',
-					ring: 'rgb(226 103 47 / 0.55)',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -72,7 +70,6 @@
 					titel: 'Außenluft ist zu feucht',
 					text: 'Die Außenluft enthält nicht deutlich weniger Wasserdampf als die Kellerluft. Der Keller wird eher feuchter als trockener.',
 					klasse: 'text-orange-500',
-					ring: 'rgb(226 103 47 / 0.55)',
 					icon: TriangleAlert,
 					pulse: true
 				};
@@ -82,7 +79,6 @@
 					titel: 'Keine Bewertung möglich',
 					text: 'Es fehlen gültige Außen- oder Kellerwerte.',
 					klasse: 'text-cream-300/60',
-					ring: 'rgb(255 255 255 / 0.03)',
 					icon: QuestionMark,
 					pulse: false
 				};
@@ -255,35 +251,11 @@
 		<img src={bgKeller} alt="" class="keller-ausschnitt h-full w-full object-cover opacity-85" />
 	</div>
 
-	<!-- Kopfzeile: Titel links, Lüftungs-Badge exakt mittig, Batterie rechts -->
+	<!-- Kopfzeile: Titel links, Batterie rechts -->
 	<header
-		class="relative z-10 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center px-1 pt-1"
+		class="relative z-10 flex shrink-0 items-center justify-between px-1 pt-1"
 	>
 		<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Keller</h2>
-
-		<!-- Lüftungs-Bewertung: erhabene Pille, Zustand an Textfarbe und feiner Kante; Tippen öffnet den Drawer -->
-		<button
-			type="button"
-			bind:this={badgeBtn}
-			onclick={oeffnen}
-			aria-haspopup="dialog"
-			aria-expanded={offen}
-			class="flex h-7 cursor-pointer items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[11px] font-medium tracking-wide whitespace-nowrap uppercase transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95 {badge.klasse}"
-			style="
-				background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
-				box-shadow:
-					inset 0 1px 0 rgb(255 255 255 / 0.08),
-					inset 0 0 0 1px {badge.ring},
-					0 2px 4px rgb(var(--shadow-rgb) / 0.5),
-					0 6px 12px rgb(var(--shadow-rgb) / 0.4);
-			"
-			title={lueften
-				? `Taupunkt außen ${lueften.tpAussenC.toFixed(1)} °C · Keller ${lueften.tpKellerC.toFixed(1)} °C · Wandabstand ${lueften.abstandK.toFixed(1)} K`
-				: undefined}
-		>
-			<badge.icon class="h-3.5 w-3.5 shrink-0 stroke-2 {badge.pulse ? 'animate-pulse' : ''}" />
-			{badge.label}
-		</button>
 
 		{#if keller?.batteryPercent != null}
 			<div class="relative justify-self-end">
@@ -369,6 +341,27 @@
 				</div>
 
 				<div class="text-xs font-medium text-cream-300/70">Feuchtigkeit</div>
+			</div>
+		</div>
+
+		<!-- Lüftungs-Status auf der Glas-Spur der Bad-Steuerung, nur Icon und Text ohne Knopf-Optik.
+		     Textfarbe zeigt den Zustand, Tippen auf die Spur öffnet das Taupunkt-Drawer. -->
+		<div class="buehne relative isolate pt-2">
+			<div class="glas relative flex h-15 w-full items-center rounded-full p-1.5">
+				<button
+					type="button"
+					bind:this={badgeBtn}
+					onclick={oeffnen}
+					aria-haspopup="dialog"
+					aria-expanded={offen}
+					class="flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full font-bold transition-opacity [-webkit-tap-highlight-color:transparent] active:opacity-70 {badge.klasse}"
+					title={lueften
+						? `Taupunkt außen ${lueften.tpAussenC.toFixed(1)} °C · Keller ${lueften.tpKellerC.toFixed(1)} °C · Wandabstand ${lueften.abstandK.toFixed(1)} K`
+						: undefined}
+				>
+					<badge.icon class="h-5 w-5 stroke-2 {badge.pulse ? 'animate-pulse' : ''}" />
+					<span class="text-[11px] tracking-wide uppercase">{badge.label}</span>
+				</button>
 			</div>
 		</div>
 	</section>
@@ -511,6 +504,32 @@
 
 	.sensor-divider {
 		border-left: 1px solid rgb(255 255 255 / 0.12);
+	}
+
+	/* Bühne: weicher Farbverlauf hinter dem Glas-Element */
+	.buehne::before {
+		content: '';
+		position: absolute;
+		inset: -14px -10px;
+		z-index: -1;
+		border-radius: 9999px;
+		background:
+			radial-gradient(60% 140% at 15% 100%, rgb(226 103 47 / 0.6), transparent 70%),
+			radial-gradient(55% 140% at 50% 115%, rgb(214 62 62 / 0.5), transparent 70%),
+			radial-gradient(60% 140% at 85% 100%, rgb(42 157 184 / 0.6), transparent 70%);
+		filter: blur(14px);
+		pointer-events: none;
+	}
+
+	/* Glas: durchscheinende Fläche mit feiner heller Kante, verwischt, was dahinter liegt */
+	.glas {
+		background-image: linear-gradient(135deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 100%);
+		border: 1px solid rgb(255 255 255 / 0.14);
+		-webkit-backdrop-filter: blur(14px) saturate(150%);
+		backdrop-filter: blur(14px) saturate(150%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.18),
+			0 8px 24px rgb(var(--shadow-rgb) / 0.35);
 	}
 
 	/* Drawer-Blatt: erhabene dunkle Fläche, Lichtkante oben, Schatten nach oben */

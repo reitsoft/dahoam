@@ -98,7 +98,7 @@
 		<div
 			role="tablist"
 			aria-label="Bereiche"
-			class="no-scrollbar mx-auto flex w-fit max-w-full items-center overflow-x-auto"
+			class="mx-auto no-scrollbar flex w-fit max-w-full items-center overflow-x-auto"
 		>
 			{#each TABS as tab (tab.id)}
 				<button
@@ -157,16 +157,14 @@
 						aria-labelledby="tab-bad"
 						class="flex h-full min-h-full w-full flex-1 flex-col"
 					>
-						<Bad
-							initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }}
-						/>
+						<Bad initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }} />
 					</div>
 				{:else if aktiv === 'keller'}
 					<div
 						role="tabpanel"
 						id="panel-keller"
 						aria-labelledby="tab-keller"
-						class="flex flex-col gap-3"
+						class="flex h-full min-h-full w-full flex-1 flex-col"
 					>
 						<Keller />
 					</div>
