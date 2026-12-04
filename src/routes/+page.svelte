@@ -7,10 +7,11 @@
 
 	import Viewport from '$lib/components/Viewport.svelte';
 	import AppHeader from '$lib/components/AppHeader.svelte';
-
+	import Rollos from '$lib/components/home/Rollos.svelte';
 	import Verbrauch from '$lib/components/home/Verbrauch.svelte';
 	import Waerme from '$lib/components/home/Waerme.svelte';
 	import Tuer from '$lib/components/home/Tuer.svelte';
+
 	import Bad from '$lib/components/home/Bad.svelte';
 	import Keller from '$lib/components/home/Keller.svelte';
 
@@ -19,6 +20,7 @@
 	// Einträge des horizontalen Menüs (hier ergänzen oder umsortieren)
 	const TABS = [
 		{ id: 'haus', label: 'Haus' },
+		{ id: 'rollos', label: 'Rollos' },
 		{ id: 'bad', label: 'Bad' },
 		{ id: 'keller', label: 'Keller' }
 	] as const;
@@ -155,10 +157,11 @@
 		<AppHeader title="Dahoam is Dahoam" />
 
 		<!-- Tab-Menü: zentriert, ohne Unterstrich, aktiver Eintrag hell -->
+		 <!-- 
 		<div
 			role="tablist"
 			aria-label="Bereiche"
-			class="no-scrollbar mx-auto flex w-fit max-w-full items-center overflow-x-auto"
+			class="mx-auto no-scrollbar flex w-fit max-w-full items-center overflow-x-auto"
 		>
 			{#each TABS as tab (tab.id)}
 				<button
@@ -177,13 +180,14 @@
 				</button>
 			{/each}
 		</div>
+		-->
 	</header>
 
 	<!-- Inhalt des aktiven Tabs. touch-pan-y: vertikal scrollt der Browser, horizontale Gesten
 	     gehören der Seite (sonst bricht er sie mit pointercancel ab). overflow-x-hidden verhindert
 	     eine Scrollleiste, solange der Inhalt gleitet. -->
 	<main
-		class="no-scrollbar flex min-h-0 w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10 pt-2"
+			class="no-scrollbar flex min-h-0 w-full flex-1 touch-pan-y flex-col overflow-hidden pt-2"
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
 		onpointerup={onPointerUp}
@@ -196,14 +200,14 @@
 		}}
 	>
 		<!-- Raster: alter und neuer Tab liegen während des Übergangs übereinander -->
-		<div class="grid flex-1">
+		<div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]">
 			{#key aktiv}
 				<div
-					bind:this={panelEl}
-					class="col-start-1 row-start-1 flex flex-col will-change-transform"
-					in:fly={einblenden}
-					out:fly={ausblenden}
-				>
+				bind:this={panelEl}
+				class="no-scrollbar col-start-1 row-start-1 flex min-h-0 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+				in:fly={einblenden}
+				out:fly={ausblenden}
+			>
 					{#if aktiv === 'haus'}
 						<div
 							role="tabpanel"
@@ -222,6 +226,15 @@
 								klingelAktivInitial={data.haustuer.klingelAktiv}
 								mutedUntilInitial={data.haustuer.mutedUntil}
 							/>
+						</div>
+					{:else if aktiv === 'rollos'}
+						<div
+							role="tabpanel"
+							id="panel-rollos"
+							aria-labelledby="tab-rollos"
+							class="flex h-full min-h-full w-full flex-1 flex-col"
+						>
+							<Rollos />
 						</div>
 					{:else if aktiv === 'bad'}
 						<div
