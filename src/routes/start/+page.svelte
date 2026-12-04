@@ -304,17 +304,14 @@
 
 <Viewport>
 	<!-- Kopfbereich: Titel + Tab-Menü -->
-	<header class="shrink-0 px-4 pt-4">
-		<!-- <h1 class="font-handwriting text-4xl leading-none font-semibold text-cream-100">
-			Dahoam is <span class="text-orange-500">Dahoam</span>
-		</h1> -->
+	<header class="shrink-0 px-4 pt-3">
 		<AppHeader title="Dahoam is Dahoam" />
 
 		<!-- Tab-Menü: zentriert, ohne Unterstrich, aktiver Eintrag hell -->
 		<div
 				role="tablist"
 				aria-label="Bereiche"
-				class="no-scrollbar mx-auto flex w-fit max-w-full items-center overflow-x-auto px-1 py-1"
+				class="no-scrollbar mx-auto flex w-fit max-w-full items-center overflow-x-auto"
 			>
 				{#each TABS as tab (tab.id)}
 					<button
@@ -324,7 +321,7 @@
 						aria-selected={aktiv === tab.id}
 						aria-controls="panel-{tab.id}"
 						onclick={() => (aktiv = tab.id)}
-						class="min-h-12 min-w-12 shrink-0 cursor-pointer touch-manipulation px-4 py-4 text-lg leading-none font-medium transition-colors [-webkit-tap-highlight-color:transparent] {aktiv ===
+						class="min-h-12 min-w-12 shrink-0 cursor-pointer touch-manipulation px-6 py-3 text-lg leading-none font-medium transition-colors [-webkit-tap-highlight-color:transparent] {aktiv ===
 						tab.id
 							? 'text-cream-100'
 							: 'text-cream-300/45 active:text-cream-100'}"
@@ -336,13 +333,13 @@
 	</header>
 
 	<!-- Inhalt des aktiven Tabs -->
-	<main class="no-scrollbar flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-10 pt-4 pb-1">
+	<main class="no-scrollbar flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-10 pt-2">
 		{#if aktiv === 'haus'}
 			<div
 				role="tabpanel"
 				id="panel-haus"
 				aria-labelledby="tab-haus"
-				class="flex flex-col items-center justify-center gap-7"
+				class="flex flex-col items-center justify-center gap-6"
 			>
 				<!-- Gauge: Beschriftung sitzt in den oberen Ecken, dort ist neben dem Kreis Platz -->
 				<div class="w-full">
@@ -360,7 +357,7 @@
 					</div>
 
 					<div
-						class="gauge relative mx-auto aspect-square w-[90%]"
+						class="gauge relative mx-auto aspect-square w-[80%]"
 						role="img"
 						aria-label="Heute gesamt {fmt(gesamtKwh)} Kilowattstunden, davon {fmt(
 							pvKwh
@@ -410,27 +407,31 @@
 					</div>
 				</div>
 
-				<!-- Haus: Raumtemperatur und Warmwasser: deutlich abgesetzt -->
-				<div class="mt-9 grid w-full max-w-xs grid-cols-2 gap-4 mb-4">
-					<div class="flex items-start gap-3">
-						<Thermometer class="mt-0.5 h-9 w-9 shrink-0 stroke-[1.25] text-cream-300/60" />
-						<div>
-							<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
-								{fmt(raumTemp)}<span class="ml-1 align-top text-xs font-light text-cream-300">°C</span>
-							</div>
-							<div class="mt-1.5 text-sm text-cream-100">Temperatur</div>
-						</div>
-					</div>
+				<!-- Wärme: Raumtemperatur und Warmwasser, Überschrift wie bei Verbrauch und Haustür -->
+				<div class="mt-9 mb-4 flex w-full flex-col gap-5">
+					<h2 class="px-1 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Wärme</h2>
 
-					<div class="flex items-start gap-3">
-						<Droplets class="mt-0.5 h-9 w-9 shrink-0 stroke-[1.25] text-cream-300/60" />
-						<div>
-							<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
-								{fmt(warmwasserTemp)}<span class="ml-1 align-top text-xs font-light text-cream-300"
-									>°C</span
-								>
+					<div class="mx-auto grid w-full max-w-xs grid-cols-2 gap-4 px-1">
+						<div class="flex items-start gap-3">
+							<Thermometer class="mt-0.5 h-9 w-9 shrink-0 stroke-[1.25] text-cream-300/60" />
+							<div>
+								<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
+									{fmt(raumTemp)}<span class="ml-1 align-top text-xs font-light text-cream-300">°C</span>
+								</div>
+								<div class="mt-1.5 text-sm text-cream-100">Temperatur</div>
 							</div>
-							<div class="mt-1.5 text-sm text-cream-100">Warmwasser</div>
+						</div>
+
+						<div class="flex items-start gap-3">
+							<Droplets class="mt-0.5 h-9 w-9 shrink-0 stroke-[1.25] text-cream-300/60" />
+							<div>
+								<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
+									{fmt(warmwasserTemp)}<span class="ml-1 align-top text-xs font-light text-cream-300"
+										>°C</span
+									>
+								</div>
+								<div class="mt-1.5 text-sm text-cream-100">Warmwasser</div>
+							</div>
 						</div>
 					</div>
 				</div>
