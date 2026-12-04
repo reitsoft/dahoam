@@ -486,7 +486,7 @@
 
 	/* Glas-Box für Temperatur und Feuchtigkeit */
 	.sensor-glass {
-		background: rgba(124, 124, 124, 0.05);
+		background: rgba(0, 0, 0, 0.35);
 		border: 1px solid rgb(255 255 255 / 0.14);
 		-webkit-backdrop-filter: blur(18px) saturate(150%);
 		backdrop-filter: blur(18px) saturate(150%);
@@ -517,7 +517,7 @@
 	/* Glas: durchscheinende Fläche mit feiner heller Kante, verwischt, was dahinter liegt */
 	.glas {
 		background-image: linear-gradient(135deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 100%);
-		border: 1px solid rgb(255 255 255 / 0.14);
+		border: 1px solid rgba(100, 99, 99, 0.534);
 		-webkit-backdrop-filter: blur(14px) saturate(150%);
 		backdrop-filter: blur(14px) saturate(150%);
 		box-shadow:
