@@ -415,12 +415,12 @@
 	}
 
     .sensor-glass {
-    background: rgb(255 255 255 / 0.07);
-
+    background: rgb(0 0 0 / 0.1);
     border: 1px solid rgb(255 255 255 / 0.14);
 
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+	backdrop-filter: blur(18px) saturate(150%);
 
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.16),
