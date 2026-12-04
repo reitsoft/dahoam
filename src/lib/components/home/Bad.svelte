@@ -9,7 +9,7 @@
 	import BatteryFull from '@lucide/svelte/icons/battery-full';
 	import BatteryLow from '@lucide/svelte/icons/battery-low';
 	import { sensorStore } from '$lib/stores/sensors.sse.svelte';
-	import bgBad from '$lib/assets/bg_bad_1.png';
+	import bgBad from '$lib/assets/bg_bad.webp';
 
 	type Modus = 'AUTO' | 'TIMER' | 'AUS';
 

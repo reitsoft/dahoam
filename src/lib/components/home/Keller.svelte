@@ -12,8 +12,8 @@
 	import { lueftungsCheck } from '$lib/utilities/taupunkt';
 	import { createWeatherStore } from '$lib/stores/weather.svelte';
 	import { sensorStore } from '$lib/stores/sensors.sse.svelte';
-	import bgKeller from '$lib/assets/bg_bad_1.png'; // Platzhalter, später durch ein Kellerbild ersetzen
-
+	import bgKeller from '$lib/assets/bg_keller.webp'; 
+    
 	const weatherStore = createWeatherStore();
 
 	let keller = $derived(sensorStore.get('keller'));
