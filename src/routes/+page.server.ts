@@ -1,4 +1,4 @@
-// routes/+page.server.ts
+// routes/start/+page.server.ts
 import { env } from '$env/dynamic/private';
 import { getNetzbezugHeuteUndMonat } from '$lib/server/smaHomeManager';
 import { getLuefterStatus } from '$lib/server/luefter';
