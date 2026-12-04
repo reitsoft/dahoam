@@ -339,7 +339,7 @@
 				role="tabpanel"
 				id="panel-haus"
 				aria-labelledby="tab-haus"
-				class="flex flex-col items-center justify-center gap-6"
+				class="flex flex-col items-center justify-center gap-5"
 			>
 				<!-- Gauge: Beschriftung sitzt in den oberen Ecken, dort ist neben dem Kreis Platz -->
 				<div class="w-full">
@@ -383,7 +383,6 @@
 								<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
 								<span class="gauge-einheit font-light text-cream-300">kWh</span>
 								</div>
-								<!-- <span class="gauge-label mt-[1.5cqw] font-light tracking-[0.22em] text-cream-300/50 uppercase">Heute</span> -->
 							</div>
 						</div>
 					</div>
@@ -700,11 +699,6 @@
 		text-shadow:
 			0 0 14px rgb(255 255 255 / 0.16),
 			0 1px 1px rgb(0 0 0 / 0.55);
-	}
-
-	.gauge-label {
-		font-size: 3.2cqw;
-		line-height: 1;
 	}
 
 	.gauge-einheit {
