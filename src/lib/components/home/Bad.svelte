@@ -122,43 +122,17 @@
 <div class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4">
 	<!-- Bild bis nach unten gestreckt, oben und unten weich maskiert -->
 	<div
-            class="bad-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-20 bottom-0 z-0 overflow-hidden"
-            aria-hidden="true"
-        >
-            <img
-                src={bgBad}
-                alt=""
-                class="bad-ausschnitt h-full w-full object-cover opacity-85"
-            />
-        </div>
+		class="bad-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-0 bottom-20 z-0 overflow-hidden"
+		aria-hidden="true"
+	>
+		<img src={bgBad} alt="" class="bad-ausschnitt h-full w-full object-cover opacity-85" />
+	</div>
 
 	<!-- Kopfzeile: Titel, Status und Batterie bleiben oben -->
 	<header class="relative z-10 flex shrink-0 items-center justify-between px-1 pt-1">
 		<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Bad</h2>
 
 		<div class="flex items-center gap-2.5">
-			<!-- <div
-				class="flex h-7 items-center gap-2 rounded-full px-3 text-[11px] font-medium tracking-wide uppercase tabular-nums"
-				style="
-					background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
-					box-shadow:
-						inset 0 1px 0 rgb(255 255 255 / 0.08),
-						inset 0 0 0 1px {status.laeuft ? 'rgb(42 157 184 / 0.55)' : 'rgb(255 255 255 / 0.03)'},
-						0 2px 4px rgb(var(--shadow-rgb) / 0.5),
-						0 6px 12px rgb(var(--shadow-rgb) / 0.4);
-				"
-			>
-				<Fan
-					class="h-3.5 w-3.5 shrink-0 {status.laeuft
-						? 'animate-spin text-teal-500'
-						: 'text-cream-300/50'}"
-					style={status.laeuft ? 'animation-duration: 1.4s;' : ''}
-				/>
-				<span class={status.laeuft ? 'text-teal-500' : 'text-cream-300/70'}>
-					{status.laeuft ? 'Läuft' : 'Ruht'}
-				</span>
-			</div> -->
-
 			{#if bad?.batteryPercent != null}
 				<div class="relative">
 					<button
@@ -166,15 +140,8 @@
 						onclick={showTooltip}
 						onmouseenter={showTooltip}
 						onmouseleave={hideTooltip}
-						class="flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
-						style="
-							background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
-							box-shadow:
-								inset 0 1px 0 rgb(255 255 255 / 0.08),
-								inset 0 0 0 1px {batteryLow ? 'rgb(226 103 47 / 0.5)' : 'rgb(255 255 255 / 0.03)'},
-								0 2px 4px rgb(var(--shadow-rgb) / 0.5),
-								0 6px 12px rgb(var(--shadow-rgb) / 0.4);
-						"
+						class="sensor-glass flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
+						style:border-color={batteryLow ? 'rgb(226 103 47 / 0.5)' : undefined}
 						aria-label="Batteriestand {bad.batteryPercent}%"
 					>
 						{#if batteryLow}
@@ -206,44 +173,44 @@
 	<!-- Unteres Drittel: Temperatur & Feuchtigkeit (vertikal) + Lüfter-Steuerung im Glas-Stil -->
 	<section class="relative z-20 mt-auto flex w-full flex-col gap-5 pt-[28vh]">
 		<div class="sensor-glass grid w-full grid-cols-2 overflow-hidden rounded-2xl">
+			<!-- Temperatur -->
+			<div class="flex flex-col items-center justify-center gap-2.5 px-3 py-5 text-center">
+				<Thermometer class="h-9 w-9 stroke-[1.25] text-cream-300/70" />
 
-    <!-- Temperatur -->
-    <div class="flex flex-col items-center justify-center gap-2.5 px-3 py-5 text-center">
-        <Thermometer class="h-9 w-9 stroke-[1.25] text-cream-300/70" />
+				<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
+					{#if bad?.temperature != null}
+						{bad.temperature.toFixed(1)}
+						<span class="ml-1 align-top text-xs font-light text-cream-300">°C</span>
+					{:else}
+						–
+					{/if}
+				</div>
 
-        <div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
-            {#if bad?.temperature != null}
-                {bad.temperature.toFixed(1)}
-                <span class="ml-1 align-top text-xs font-light text-cream-300">°C</span>
-            {:else}
-                –
-            {/if}
-        </div>
+				<div class="text-xs font-medium text-cream-300/70">Temperatur</div>
+			</div>
 
-        <div class="text-xs font-medium text-cream-300/70">Temperatur</div>
-    </div>
+			<!-- Feuchtigkeit -->
+			<div
+				class="sensor-divider flex flex-col items-center justify-center gap-2.5 px-3 py-5 text-center"
+			>
+				<Droplets
+					class="h-9 w-9 stroke-[1.25] transition-colors {feuchteHoch
+						? 'text-teal-400'
+						: 'text-cream-300/70'}"
+				/>
 
-    <!-- Feuchtigkeit -->
-    <div class="sensor-divider flex flex-col items-center justify-center gap-2.5 px-3 py-5 text-center">
-        <Droplets
-            class="h-9 w-9 stroke-[1.25] transition-colors {feuchteHoch
-                ? 'text-teal-400'
-                : 'text-cream-300/70'}"
-        />
+				<div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
+					{#if bad?.humidity != null}
+						{Math.round(bad.humidity)}
+						<span class="ml-1 align-top text-xs font-light text-cream-300">%</span>
+					{:else}
+						–
+					{/if}
+				</div>
 
-        <div class="text-3xl leading-none font-bold text-cream-100 tabular-nums">
-            {#if bad?.humidity != null}
-                {Math.round(bad.humidity)}
-                <span class="ml-1 align-top text-xs font-light text-cream-300">%</span>
-            {:else}
-                –
-            {/if}
-        </div>
-
-        <div class="text-xs font-medium text-cream-300/70">Feuchtigkeit</div>
-    </div>
-
-</div>
+				<div class="text-xs font-medium text-cream-300/70">Feuchtigkeit</div>
+			</div>
+		</div>
 
 		<!-- Lüfter Segmented Control im Glas-Stil mit Bühne & Knob-Optik -->
 		<div class="buehne relative isolate pt-2">
@@ -254,21 +221,21 @@
 			>
 				<!-- Auto -->
 				<button
-			type="button"
-			role="radio"
-			aria-checked={status.modus === 'AUTO'}
-			disabled={busy}
-			onclick={() => setLuefterModus('AUTO')}
-			class="flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-[transform,color] [-webkit-tap-highlight-color:transparent] active:scale-95 disabled:opacity-60 {status.modus ===
-			'AUTO'
-				? status.laeuft
-					? 'tuer-knopf font-bold text-emerald-400'
-					: 'tuer-knopf font-bold text-cream-100'
-				: 'text-cream-100/70 hover:text-cream-100'}"
-		>
-			<Sparkles class="h-5 w-5 stroke-2 {status.modus === 'AUTO' ? 'animate-pulse' : ''}" />
-			<span class="text-[11px] tracking-wide uppercase">Auto</span>
-		</button>
+					type="button"
+					role="radio"
+					aria-checked={status.modus === 'AUTO'}
+					disabled={busy}
+					onclick={() => setLuefterModus('AUTO')}
+					class="flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-[transform,color] [-webkit-tap-highlight-color:transparent] active:scale-95 disabled:opacity-60 {status.modus ===
+					'AUTO'
+						? status.laeuft
+							? 'tuer-knopf font-bold text-emerald-400'
+							: 'tuer-knopf font-bold text-cream-100'
+						: 'text-cream-100/70 hover:text-cream-100'}"
+				>
+					<Sparkles class="h-5 w-5 stroke-2 {status.modus === 'AUTO' ? 'animate-pulse' : ''}" />
+					<span class="text-[11px] tracking-wide uppercase">Auto</span>
+				</button>
 
 				<!-- Ein (10 Min) -->
 				<button
@@ -286,7 +253,7 @@
 						class="h-5 w-5 stroke-2 {status.modus === 'TIMER' ? 'animate-spin' : ''}"
 						style={status.modus === 'TIMER' ? 'animation-duration: 1.4s;' : ''}
 					/>
-					<span class="text-[11px] tracking-wide tabular-nums uppercase">
+					<span class="text-[11px] tracking-wide uppercase tabular-nums">
 						{status.modus === 'TIMER' ? `${restMinuten} Min` : '10 Min'}
 					</span>
 				</button>
@@ -317,53 +284,28 @@
 
 <style>
 	/* Bildausschnitt */
-.bad-ausschnitt {
-    object-position: 55% 32%;
-}
+	.bad-ausschnitt {
+		object-position: 55% 32%;
+	}
 
-/* Weiche Maskierung an allen vier Seiten */
-.bad-bild-huelle {
-    isolation: isolate;
-    transform: translateY(-1px);
-    padding-top: 1px;
+	/* Weiche Maskierung an allen vier Seiten */
+	.bad-bild-huelle {
+		isolation: isolate;
+		transform: translateY(-1px);
+		padding-top: 1px;
 
-    -webkit-mask-image:
-        linear-gradient(
-            to bottom,
-            transparent 0%,
-            #000 35%,
-            #000 85%,
-            transparent 100%
-        ),
-        linear-gradient(
-            to right,
-            transparent 0%,
-            #000 35%,
-            #000 82%,
-            transparent 100%
-        );
+		-webkit-mask-image:
+			linear-gradient(to bottom, transparent 0%, #000 35%, #000 85%, transparent 100%),
+			linear-gradient(to right, transparent 0%, #000 35%, #000 82%, transparent 100%);
 
-    -webkit-mask-composite: source-in;
+		-webkit-mask-composite: source-in;
 
-    mask-image:
-        linear-gradient(
-            to bottom,
-            transparent 0%,
-            #000 45%,
-            #000 75%,
-            transparent 100%
-        ),
-        linear-gradient(
-            to right,
-            transparent 0%,
-            #000 25%,
-            #000 75%,
-            transparent 100%
-        );
+		mask-image:
+			linear-gradient(to bottom, transparent 0%, #000 45%, #000 75%, transparent 100%),
+			linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
 
-    mask-composite: intersect;
-    
-}
+		mask-composite: intersect;
+	}
 
 	/* Bühne: weicher Farbverlauf hinter dem Glas-Element */
 	.buehne::before {
@@ -382,7 +324,11 @@
 
 	/* Glas: durchscheinende Fläche mit feiner heller Kante, verwischt, was dahinter liegt */
 	.glas {
-		background-image: linear-gradient(135deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 100%);
+		background-image: linear-gradient(
+			135deg,
+			rgb(255 255 255 / 0.12) 0%,
+			rgb(255 255 255 / 0.03) 100%
+		);
 		border: 1px solid rgb(255 255 255 / 0.14);
 		-webkit-backdrop-filter: blur(14px) saturate(150%);
 		backdrop-filter: blur(14px) saturate(150%);
@@ -394,7 +340,11 @@
 	/* Aktiver Button / Knob: eloxiertes Aluminium, fast schwarz */
 	.tuer-knopf {
 		background:
-			repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.035) 0deg 2deg, transparent 2deg 4deg),
+			repeating-conic-gradient(
+				from 0deg,
+				rgb(255 255 255 / 0.035) 0deg 2deg,
+				transparent 2deg 4deg
+			),
 			conic-gradient(
 				from 20deg,
 				#2b2c32,
@@ -414,20 +364,19 @@
 			0 5px 10px rgb(var(--shadow-rgb) / 0.55);
 	}
 
-    .sensor-glass {
-    background: rgba(124, 124, 124, 0.05);
-    border: 1px solid rgb(255 255 255 / 0.14);
+	.sensor-glass {
+		background: rgba(124, 124, 124, 0.05);
+		border: 1px solid rgb(255 255 255 / 0.14);
 
+		-webkit-backdrop-filter: blur(18px) saturate(150%);
+		backdrop-filter: blur(18px) saturate(150%);
 
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-	backdrop-filter: blur(18px) saturate(150%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.16),
+			0 8px 24px rgb(0 0 0 / 0.16);
+	}
 
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.16),
-        0 8px 24px rgb(0 0 0 / 0.16);
-}
-
-.sensor-divider {
-    border-left: 1px solid rgb(255 255 255 / 0.12);
-}
+	.sensor-divider {
+		border-left: 1px solid rgb(255 255 255 / 0.12);
+	}
 </style>

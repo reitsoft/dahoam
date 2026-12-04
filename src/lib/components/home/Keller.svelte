@@ -13,7 +13,7 @@
 	import { createWeatherStore } from '$lib/stores/weather.svelte';
 	import { sensorStore } from '$lib/stores/sensors.sse.svelte';
 	import bgKeller from '$lib/assets/bg_keller.webp'; 
-    
+
 	const weatherStore = createWeatherStore();
 
 	let keller = $derived(sensorStore.get('keller'));
@@ -51,7 +51,7 @@
 					label: 'Lüften OK',
 					titel: 'Außenluft trocknet den Keller',
 					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
-					klasse: 'text-teal-500',
+					klasse: 'text-cream-500/20',
 					icon: Check,
 					pulse: false
 				};
@@ -260,27 +260,20 @@
 		{#if keller?.batteryPercent != null}
 			<div class="relative justify-self-end">
 				<button
-					type="button"
-					onclick={showTooltip}
-					onmouseenter={showTooltip}
-					onmouseleave={hideTooltip}
-					class="flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
-					style="
-						background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
-						box-shadow:
-							inset 0 1px 0 rgb(255 255 255 / 0.08),
-							inset 0 0 0 1px {batteryLow ? 'rgb(226 103 47 / 0.5)' : 'rgb(255 255 255 / 0.03)'},
-							0 2px 4px rgb(var(--shadow-rgb) / 0.5),
-							0 6px 12px rgb(var(--shadow-rgb) / 0.4);
-					"
-					aria-label="Batteriestand {keller.batteryPercent}%"
-				>
-					{#if batteryLow}
-						<BatteryLow class="h-4 w-5 stroke-[1.75] text-orange-500" />
-					{:else}
-						<BatteryFull class="h-4 w-5 stroke-[1.75] text-cream-300/70" />
-					{/if}
-				</button>
+	type="button"
+	onclick={showTooltip}
+	onmouseenter={showTooltip}
+	onmouseleave={hideTooltip}
+	class="sensor-glass flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
+	style:border-color={batteryLow ? 'rgb(226 103 47 / 0.5)' : undefined}
+	aria-label="Batteriestand {keller.batteryPercent}%"
+>
+	{#if batteryLow}
+		<BatteryLow class="h-4 w-5 stroke-[1.75] text-orange-500" />
+	{:else}
+		<BatteryFull class="h-4 w-5 stroke-[1.75] text-cream-300/70" />
+	{/if}
+</button>
 
 				{#if showBatteryTooltip}
 					<div
