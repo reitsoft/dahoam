@@ -51,7 +51,7 @@
 					label: 'Lüften OK',
 					titel: 'Außenluft trocknet den Keller',
 					text: 'Die Außenluft enthält weniger Wasserdampf als die Kellerluft und kondensiert nicht an der Wand.',
-					klasse: 'text-cream-500/20',
+					klasse: 'text-cream-100',
 					icon: Check,
 					pulse: false
 				};
@@ -319,7 +319,7 @@
 			>
 				<Droplets
 					class="h-9 w-9 stroke-[1.25] transition-colors {feuchteHoch
-						? 'text-teal-400'
+						? 'text-red-400'
 						: 'text-cream-300/70'}"
 				/>
 
