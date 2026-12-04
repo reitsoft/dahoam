@@ -6,13 +6,15 @@
 	import WashingMachine from '@lucide/svelte/icons/washing-machine';
 	import School from '@lucide/svelte/icons/school';
 	import SquareMenu from '@lucide/svelte/icons/square-menu';
+	import ArrowBigRight from '@lucide/svelte/icons/arrow-big-right';
 
 	const items = [
 		{ href: resolve('/'), label: 'Haus', icon: House },
 		{ href: resolve('/shutters'), label: 'Rollos', icon: SquareMenu },
 		{ href: resolve('/energy'), label: 'Energie', icon: Zap },
 		{ href: resolve('/geraete'), label: 'Geräte', icon: WashingMachine },
-		{ href: resolve('/school'), label: 'Schule', icon: School }
+		{ href: resolve('/school'), label: 'Schule', icon: School },
+		{ href: resolve('/start'), label: 'Next', icon: ArrowBigRight },
 	];
 </script>
 

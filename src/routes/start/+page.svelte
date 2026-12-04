@@ -1,5 +1,5 @@
 <!-- src/routes/start/+page.svelte -->
- <!-- Ref: https://www.behance.net/gallery/145348115/Smart-Home?utm_source=Pinterest&utm_medium=organic-->
+ <!-- Ref: https://www.behance.net/gallery/145348115/Smart-Home?utm_source=Pinterest&utm_medium=organic -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Viewport from '$lib/components/Viewport.svelte';
@@ -9,6 +9,8 @@
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import Droplets from '@lucide/svelte/icons/droplets';
 	import Thermometer from '@lucide/svelte/icons/thermometer';
+	import Sun from '@lucide/svelte/icons/sun';
+	import Zap from '@lucide/svelte/icons/zap';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import X from '@lucide/svelte/icons/x';
 	import { startAuthentication } from '@simplewebauthn/browser';
@@ -373,29 +375,33 @@
 							<div class="gauge-ring h-full w-full rounded-full" style:background={ringHintergrund}></div>
 						</div>
 
-						<!-- Mitte: schlichte, erhabene Scheibe -->
+						<!-- Mitte: dunkles Metall mit Lichtstich oben links, Zahl dezent eingelassen -->
 						<div
 							class="gauge-scheibe absolute inset-[23%] flex items-center justify-center rounded-full"
 						>
-							<div class="flex items-baseline gap-[0.2em]">
-								<span class="gauge-wert font-bold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
+							<div class="flex flex-col items-center"><div class="flex items-baseline gap-[0.2em]">
+								<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
 								<span class="gauge-einheit font-light text-cream-300">kWh</span>
+								</div>
+								<!-- <span class="gauge-label mt-[1.5cqw] font-light tracking-[0.22em] text-cream-300/50 uppercase">Heute</span> -->
 							</div>
 						</div>
 					</div>
 				</div>
 
-				<!-- Erzeugt und bezogen nebeneinander: näher an der Gauge -->
-				<div class="mt-2 grid w-full max-w-xs grid-cols-2 divide-x divide-ink-800">
+				<!-- Erzeugt und bezogen nebeneinander: sitzt in der Öffnung der Gauge, näher am Ring -->
+				<div class="-mt-12 grid w-full max-w-xs grid-cols-2 divide-x divide-ink-800">
 					<div class="px-3 text-center">
-						<div class="text-2xl font-semibold text-orange-500 tabular-nums">
-							{fmt(pvKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
+						<div class="flex items-center justify-center gap-1.5 text-2xl font-semibold text-orange-500 tabular-nums">
+							<Sun class="h-5 w-5 shrink-0 stroke-[1.75]" />
+							<span>{fmt(pvKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span></span>
 						</div>
 						<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">PV-Erzeugung</div>
 					</div>
 					<div class="px-3 text-center">
-						<div class="text-2xl font-semibold text-teal-500 tabular-nums">
-							{fmt(netzKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
+						<div class="flex items-center justify-center gap-1.5 text-2xl font-semibold text-teal-500 tabular-nums">
+							<Zap class="h-5 w-5 shrink-0 stroke-[1.75]" />
+							<span>{fmt(netzKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span></span>
 						</div>
 						<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Netzbezug</div>
 					</div>
@@ -427,56 +433,63 @@
 				</div>
 
 				<!-- Haustür: Klingel und Türöffner -->
-				<div class="flex w-full flex-col gap-3 pb-2">
+				<div class="flex w-full flex-col gap-3 pb-2 pt-4">
 					<div class="grid grid-cols-[1fr_auto_1fr] items-center px-1">
 						<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Haustür</h2>
 
-						<!-- Klingel-Badge: bei stumm geschalteter Klingel mit orangener Outline -->
+						<!-- Klingel-Badge: dunkle Pille wie die übrigen erhabenen Flächen, der Zustand zeigt sich
+						     am Icon (Teal = an, Orange = stumm); bei stumm zusätzlich mit feiner orangener Kante -->
 						<button
 							type="button"
 							onclick={toggleKlingel}
 							disabled={klingelBusy}
-							class="flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase ring-inset transition-[opacity,background-color,box-shadow] active:opacity-70 disabled:opacity-50 {klingelAktiv
-								? 'bg-teal-500/15 text-teal-500'
-								: 'bg-orange-500/15 text-orange-500 ring-1 ring-orange-500'}"
+							class="flex h-8 cursor-pointer items-center gap-2 rounded-full pr-3.5 pl-3 text-[11px] font-medium tracking-wide whitespace-nowrap text-cream-100/80 uppercase transition-[transform,opacity] active:scale-95 disabled:opacity-50"
+							style="
+								background-image: linear-gradient(145deg, #2a2e34 0%, #212227 100%);
+								box-shadow:
+									inset 0 1px 0 rgb(255 255 255 / 0.08),
+									inset 0 0 0 1px {klingelAktiv ? 'rgb(255 255 255 / 0.03)' : 'rgb(226 103 47 / 0.5)'},
+									0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+									0 6px 12px rgb(var(--shadow-rgb) / 0.4);
+							"
 							title={klingelAktiv
 								? 'Klingel ist aktiv (Klick: für 8 Stunden stummschalten)'
 								: `Klingel ist stumm bis ${mutedBisText} (Klick: wieder aktivieren)`}
 						>
 							{#if klingelAktiv}
-								<Bell class="h-4 w-4 shrink-0 stroke-2" />
-								Klingel ist an
+								<Bell class="h-3.5 w-3.5 shrink-0 stroke-[1.75]" />
+								Klingel aktiv
 							{:else}
-								<BellOff class="h-4 w-4 shrink-0 stroke-2" />
+								<BellOff class="h-3.5 w-3.5 shrink-0 stroke-[1.75] text-orange-500" />
 								Aus bis {mutedBisText}
 							{/if}
 						</button>
 
-						<!-- Status-Icon: OK oder Warnung (Tipp auf die Warnung öffnet das Fehler-Popup) -->
-						{#if fehlerListe.length === 0}
-							<div
+						<!-- Status-Icon: Warnung (Tipp auf die Warnung öffnet das Fehler-Popup) -->
+						<!-- {#if fehlerListe.length === 0} -->
+							<!-- <div
 								role="status"
 								aria-label="Status OK"
-								class="flex h-7 w-7 items-center justify-center justify-self-end rounded-full bg-teal-500/15 text-teal-500"
+								class="pille flex h-7 w-7 items-center justify-center justify-self-end rounded-full"
 							>
-								<Check class="h-4 w-4 stroke-3" />
-							</div>
-						{:else}
+								<Check class="h-3.5 w-3.5 stroke-[2.5] text-teal-500 drop-shadow-[0_0_4px_rgb(42_157_184/0.7)]" />
+							</div> -->
+						{#if fehlerListe.length > 0}
 							<button
 								type="button"
 								onclick={() => (fehlerOffen = true)}
 								aria-haspopup="dialog"
 								aria-expanded={fehlerOffen}
 								aria-label="Fehlermeldungen anzeigen"
-								class="flex h-7 w-7 items-center justify-center justify-self-end rounded-full bg-orange-500/15 text-orange-500 transition-opacity active:opacity-70"
+								class="pille pille-stumm flex h-7 w-7 items-center justify-center justify-self-end rounded-full transition-opacity active:opacity-70"
 							>
-								<TriangleAlert class="h-4 w-4 stroke-2" />
+								<TriangleAlert class="h-3.5 w-3.5 stroke-2 text-orange-500 drop-shadow-[0_0_4px_rgb(226_103_47/0.7)]" />
 							</button>
 						{/if}
 					</div>
 
 					<!-- Schieber im Glas-Effekt; die Bühne dahinter liefert Farbe für den Weichzeichner -->
-					<div class="buehne relative isolate">
+					<div class="buehne relative isolate pt-4">
 						<div
 							bind:clientWidth={tuerTrackBreite}
 							class="glas relative flex h-15 w-full items-center overflow-hidden rounded-full p-1.5"
@@ -564,52 +577,103 @@
 <!-- Fehler-Popup (Türöffner und Klingel) -->
 {#if fehlerOffen && fehlerListe.length > 0}
 	<div class="fixed inset-0 z-50 flex items-center justify-center p-6">
-		<!-- Hintergrund: Tipp schließt -->
+		<!-- Hintergrund: abgedunkelt und leicht verwischt, Tipp schließt -->
 		<button
 			type="button"
-			class="absolute inset-0 bg-ink-950/70"
+			class="absolute inset-0 bg-ink-950/70 backdrop-blur-sm"
 			aria-label="Schließen"
 			onclick={() => (fehlerOffen = false)}
 		></button>
 
+		<!-- Karte: erhabene dunkle Fläche wie Gauge-Mitte und Knöpfe, Lichtkante oben links -->
 		<div
 			role="dialog"
 			aria-modal="true"
 			aria-label="Fehlermeldungen"
-			class="card-raised relative flex w-full max-w-sm flex-col gap-3 p-4"
+			class="relative flex w-full max-w-sm flex-col gap-4 rounded-3xl p-5"
+			style="
+				background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
+				box-shadow:
+					inset 0 1px 0 rgb(255 255 255 / 0.1),
+					inset 0 0 0 1px rgb(255 255 255 / 0.04),
+					0 6px 12px rgb(var(--shadow-rgb) / 0.5),
+					0 24px 48px rgb(var(--shadow-rgb) / 0.6);
+			"
 		>
 			<div class="flex items-center justify-between">
-				<div class="flex items-center gap-2 text-orange-500">
-					<TriangleAlert class="h-4 w-4 stroke-2" />
-					<span class="text-xs font-bold tracking-wide uppercase">Fehler</span>
+				<div class="flex items-center gap-3">
+					<!-- Warn-Icon als kleine erhabene Pille mit orangener Kante -->
+					<div
+						class="flex h-8 w-8 items-center justify-center rounded-full"
+						style="
+							background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
+							box-shadow:
+								inset 0 1px 0 rgb(255 255 255 / 0.1),
+								inset 0 0 0 1px rgb(226 103 47 / 0.5),
+								0 2px 4px rgb(var(--shadow-rgb) / 0.5);
+						"
+					>
+						<TriangleAlert
+							class="h-4 w-4 stroke-2 text-orange-500 drop-shadow-[0_0_4px_rgb(226_103_47/0.7)]"
+						/>
+					</div>
+					<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Fehler</h2>
 				</div>
+
 				<button
 					type="button"
 					onclick={() => (fehlerOffen = false)}
 					aria-label="Schließen"
-					class="text-cream-300/70 active:opacity-70"
+					class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-cream-100/80 transition-transform active:scale-95"
+					style="
+						background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
+						box-shadow:
+							inset 0 1px 0 rgb(255 255 255 / 0.08),
+							inset 0 0 0 1px rgb(255 255 255 / 0.03),
+							0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+							0 6px 12px rgb(var(--shadow-rgb) / 0.4);
+					"
 				>
-					<X class="h-5 w-5" />
+					<X class="h-4 w-4 stroke-[1.75]" />
 				</button>
 			</div>
 
-			<ul class="flex flex-col gap-2">
+			<!-- Meldungen: eingelassene Flächen -->
+			<ul class="flex flex-col gap-2.5">
 				{#each fehlerListe as f (f.quelle)}
-					<li class="tile-paper px-3 py-2">
+					<li
+						class="rounded-2xl px-4 py-3"
+						style="
+							background-color: rgb(0 0 0 / 0.22);
+							box-shadow:
+								inset 0 2px 5px rgb(0 0 0 / 0.45),
+								inset 0 0 0 1px rgb(255 255 255 / 0.03),
+								0 1px 0 rgb(255 255 255 / 0.06);
+						"
+					>
 						<span
-							class="block text-[10px] font-semibold tracking-wider text-cream-300/60 uppercase"
+							class="block text-[10px] font-light tracking-[0.22em] text-cream-300/60 uppercase"
 						>
 							{f.quelle}
 						</span>
-						<span class="text-sm break-words text-cream-100">{f.text}</span>
+						<span class="mt-1 block text-sm break-words text-cream-100">{f.text}</span>
 					</li>
 				{/each}
 			</ul>
 
+			<!-- Aktion: gleicher Knopf-Stil wie die Klingel -->
 			<button
 				type="button"
 				onclick={fehlerLoeschen}
-				class="btn-round w-full rounded-2xl! py-2 text-xs font-medium active:scale-95"
+				class="flex h-10 w-full cursor-pointer items-center justify-center rounded-full text-[11px] font-medium tracking-wide text-cream-100/80 uppercase transition-transform active:scale-95"
+				style="
+					background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
+					box-shadow:
+						inset 0 1px 0 rgb(255 255 255 / 0.08),
+						inset 0 0 0 1px rgb(255 255 255 / 0.03),
+						0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+						0 6px 12px rgb(var(--shadow-rgb) / 0.4);
+				"
 			>
 				Meldungen löschen
 			</button>
@@ -624,12 +688,23 @@
 	}
 
 	.gauge-wert {
-		font-size: 15cqw;
+		font-size: 11.5cqw;
+		line-height: 1;
+	}
+
+	.gauge-wert {
+		text-shadow:
+			0 0 14px rgb(255 255 255 / 0.16),
+			0 1px 1px rgb(0 0 0 / 0.55);
+	}
+
+	.gauge-label {
+		font-size: 3.2cqw;
 		line-height: 1;
 	}
 
 	.gauge-einheit {
-		font-size: 6cqw;
+		font-size: 4.4cqw;
 	}
 
 	/* Glow: der Ring selbst ist maskiert, der Weichzeichner sitzt deshalb auf der Hülle */
@@ -661,14 +736,97 @@
 		);
 	}
 
-	/* Mitte: schlichte erhabene Scheibe, Licht von oben links */
+	/* Mitte der Gauge: dunkles, fein gebürstetes Metall, Lichtstich von oben links,
+	   innen zur unteren rechten Kante hin abgedunkelt, dazu ein weicher Schlagschatten */
 	.gauge-scheibe {
+		background:
+			radial-gradient(
+				110% 110% at 28% 16%,
+				rgb(255 255 255 / 0.13) 0%,
+				rgb(255 255 255 / 0.04) 38%,
+				transparent 65%
+			),
+			repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.02) 0deg 2deg, transparent 2deg 4deg),
+			conic-gradient(
+				from 20deg,
+				#2a2b31,
+				#3a3c44,
+				#202126,
+				#33353c,
+				#2a2b31,
+				#393b43,
+				#202126,
+				#33353c,
+				#2a2b31
+			);
+		box-shadow:
+			inset -6px -10px 18px rgb(0 0 0 / 0.35),
+			inset 3px 4px 10px rgb(255 255 255 / 0.04),
+			0 4px 8px rgb(var(--shadow-rgb) / 0.6),
+			0 16px 30px rgb(var(--shadow-rgb) / 0.55);
+	}
+
+	/* Rand: nur oben links als feine helle Kante, läuft nach unten rechts aus */
+	.gauge-scheibe::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 9999px;
+		padding: 1px;
+		background: linear-gradient(
+			145deg,
+			rgb(255 255 255 / 0.4) 0%,
+			rgb(255 255 255 / 0.1) 30%,
+			transparent 55%
+		);
+		-webkit-mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	/* Türknopf: eloxiertes Aluminium, fast schwarz */
+	.tuer-knopf {
+		background:
+			repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.035) 0deg 2deg, transparent 2deg 4deg),
+			conic-gradient(
+				from 20deg,
+				#2b2c32,
+				#4a4c55,
+				#1d1e22,
+				#3c3e46,
+				#2b2c32,
+				#494b54,
+				#1d1e22,
+				#3c3e46,
+				#2b2c32
+			);
+		box-shadow:
+			inset 0 0 0 1px rgb(255 255 255 / 0.1),
+			inset 0 1px 0 rgb(255 255 255 / 0.28),
+			0 2px 3px rgb(var(--shadow-rgb) / 0.7),
+			0 5px 10px rgb(var(--shadow-rgb) / 0.55);
+	}
+
+	/* Pille: kleine erhabene Fläche im Stil der Gauge-Mitte, Licht von oben links */
+	.pille {
 		background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
 		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.08),
-			inset 0 0 0 1px rgb(255 255 255 / 0.03),
-			0 3px 6px rgb(var(--shadow-rgb) / 0.5),
-			0 10px 20px rgb(var(--shadow-rgb) / 0.45);
+			inset 0 1px 0 rgb(255 255 255 / 0.1),
+			inset 0 0 0 1px rgb(255 255 255 / 0.04),
+			0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+			0 5px 10px rgb(var(--shadow-rgb) / 0.35);
+	}
+
+	/* Stumm bzw. Warnung: zusätzlich feine orangene Kante */
+	.pille-stumm {
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.1),
+			inset 0 0 0 1px rgb(226 103 47 / 0.55),
+			0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+			0 5px 10px rgb(var(--shadow-rgb) / 0.35);
 	}
 
 	/* Bühne: weicher Farbverlauf hinter dem Schieber. Ohne etwas Buntes dahinter
@@ -681,7 +839,7 @@
 		border-radius: 9999px;
 		background:
 			radial-gradient(60% 140% at 15% 100%, rgb(226 103 47 / 0.6), transparent 70%),
-			radial-gradient(55% 140% at 50% 115%, rgb(124 77 216 / 0.5), transparent 70%),
+			radial-gradient(55% 140% at 50% 115%, rgb(214 62 62 / 0.5), transparent 70%),
 			radial-gradient(60% 140% at 85% 100%, rgb(42 157 184 / 0.6), transparent 70%);
 		filter: blur(14px);
 		pointer-events: none;
@@ -696,16 +854,5 @@
 		box-shadow:
 			inset 0 1px 0 rgb(255 255 255 / 0.18),
 			0 8px 24px rgb(var(--shadow-rgb) / 0.35);
-	}
-
-	/* Knopf im Glas: heller und milchig */
-	.tuer-knopf {
-		background-image: linear-gradient(145deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.08));
-		border: 1px solid rgb(255 255 255 / 0.25);
-		-webkit-backdrop-filter: blur(8px);
-		backdrop-filter: blur(8px);
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.3),
-			0 4px 10px rgb(var(--shadow-rgb) / 0.4);
 	}
 </style>
