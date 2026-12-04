@@ -204,7 +204,7 @@
 	</header>
 
 	<!-- Unteres Drittel: Temperatur & Feuchtigkeit (vertikal) + Lüfter-Steuerung im Glas-Stil -->
-	<section class="relative z-10 mt-auto flex w-full flex-col gap-5 pt-[28vh]">
+	<section class="relative z-20 mt-auto flex w-full flex-col gap-5 pt-[28vh]">
 		<div class="sensor-glass grid w-full grid-cols-2 overflow-hidden rounded-2xl">
 
     <!-- Temperatur -->
