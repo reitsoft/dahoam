@@ -122,7 +122,7 @@
 <div class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4">
 	<!-- Bild bis nach unten gestreckt, oben und unten weich maskiert -->
 	<div
-		class="bad-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-0 bottom-20 z-0 overflow-hidden"
+		class="pointer-events-none absolute -inset-x-4 top-12 bottom-20 z-0 overflow-hidden"
 		aria-hidden="true"
 	>
 		<img src={bgBad} alt="" class="bad-ausschnitt h-full w-full object-cover opacity-85" />
