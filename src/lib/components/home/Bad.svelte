@@ -286,12 +286,13 @@
 	/* Bildausschnitt */
 	.bad-ausschnitt {
 		object-position: 55% 32%;
+		transform: translateZ(0);
 	}
 
 	/* Weiche Maskierung an allen vier Seiten */
 	.bad-bild-huelle {
 		isolation: isolate;
-		transform: translateY(-1px);
+		transform: translate3d(0, -1px, 0);
 		padding-top: 1px;
 
 		-webkit-mask-image:
@@ -319,6 +320,7 @@
 			radial-gradient(55% 140% at 50% 115%, rgb(214 62 62 / 0.5), transparent 70%),
 			radial-gradient(60% 140% at 85% 100%, rgb(42 157 184 / 0.6), transparent 70%);
 		filter: blur(14px);
+		transform: translateZ(0);
 		pointer-events: none;
 	}
 
@@ -332,6 +334,8 @@
 		border: 1px solid rgb(255 255 255 / 0.14);
 		-webkit-backdrop-filter: blur(14px) saturate(150%);
 		backdrop-filter: blur(14px) saturate(150%);
+		transform: translateZ(0);
+		backface-visibility: hidden;
 		box-shadow:
 			inset 0 1px 0 rgb(255 255 255 / 0.18),
 			0 8px 24px rgb(var(--shadow-rgb) / 0.35);
@@ -357,6 +361,8 @@
 				#3c3e46,
 				#2b2c32
 			);
+		transform: translateZ(0);
+		backface-visibility: hidden;
 		box-shadow:
 			inset 0 0 0 1px rgb(255 255 255 / 0.1),
 			inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -370,6 +376,8 @@
 
 		-webkit-backdrop-filter: blur(18px) saturate(150%);
 		backdrop-filter: blur(18px) saturate(150%);
+		transform: translateZ(0);
+		backface-visibility: hidden;
 
 		box-shadow:
 			inset 0 1px 0 rgb(255 255 255 / 0.16),
