@@ -2,7 +2,6 @@
 <!-- Ref: https://www.behance.net/gallery/145348115/Smart-Home?utm_source=Pinterest&utm_medium=organic -->
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 
 	import Viewport from '$lib/components/Viewport.svelte';
@@ -41,24 +40,36 @@
 	}
 
 	// ---------------------------------------------------------------------
-	// Übergang zwischen den Tabs: alter Inhalt gleitet aus, neuer gleitet ein
+	// Übergang zwischen den Tabs: alle Panels bleiben im DOM, damit
+	// Glas-Effekte, Masken und Bilder auf Mobile nicht neu aufgebaut werden
 	// ---------------------------------------------------------------------
 	const reduziert = () =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	const einblenden = () => ({
-		x: richtung * 64,
-		opacity: 0,
-		duration: reduziert() ? 0 : 340,
-		easing: cubicOut
+	const TRANSITION_EIN = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out';
+	const TRANSITION_AUS = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-in';
+
+	// Das Panel des aktiven Tabs; der Versatz wird direkt am Element gesetzt, nicht über State.
+	let panelEl = $state<HTMLElement>();
+	let panelRefs = $state<Partial<Record<TabId, HTMLDivElement>>>({});
+
+	$effect(() => {
+		panelEl = panelRefs[aktiv];
 	});
 
-	const ausblenden = () => ({
-		x: richtung * -64,
-		opacity: 0,
-		duration: reduziert() ? 0 : 200,
-		easing: cubicOut
-	});
+	function panelStyle(id: TabId) {
+		if (reduziert()) {
+			return id === aktiv
+				? 'opacity: 1; transform: translateX(0);'
+				: 'opacity: 0; pointer-events: none;';
+		}
+		if (id === aktiv) {
+			return `opacity: 1; transform: translateX(0); transition: ${TRANSITION_EIN};`;
+		}
+		const istVorheriger = indexVon(id) < indexVon(aktiv);
+		const x = istVorheriger ? -64 : 64;
+		return `opacity: 0; transform: translateX(${x}px); transition: ${TRANSITION_AUS}; pointer-events: none;`;
+	}
 
 	// ---------------------------------------------------------------------
 	// Tabs per Wischen wechseln: der Inhalt folgt dem Finger und gleitet beim Loslassen weiter
@@ -68,10 +79,6 @@
 	const SWIPE_RICHTUNGSFAKTOR = 1.5; // horizontal muss deutlich stärker sein als vertikal
 	const SWIPE_START = 10; // px, ab hier wird entschieden, ob horizontal oder vertikal
 	const GUMMIBAND = 0.25; // am ersten und letzten Tab folgt der Inhalt nur zu einem Viertel
-
-	// Das Panel des aktiven Tabs; der Versatz wird direkt am Element gesetzt, nicht über State.
-	// So bleibt er beim ausgleitenden alten Panel stehen, und das neue Panel startet bei 0.
-	let panelEl = $state<HTMLElement>();
 
 	type Swipe = { x: number; y: number; t: number; modus: 'offen' | 'horizontal' | 'vertikal' };
 	let swipe: Swipe | null = null;
@@ -157,7 +164,7 @@
 		<AppHeader title="Dahoam is Dahoam" />
 
 		<!-- Tab-Menü: zentriert, ohne Unterstrich, aktiver Eintrag hell -->
-		 <!-- 
+		<!--
 		<div
 			role="tablist"
 			aria-label="Bereiche"
@@ -183,11 +190,11 @@
 		-->
 	</header>
 
-	<!-- Inhalt des aktiven Tabs. touch-pan-y: vertikal scrollt der Browser, horizontale Gesten
-	     gehören der Seite (sonst bricht er sie mit pointercancel ab). overflow-x-hidden verhindert
+	<!-- Inhalt der Tabs. touch-pan-y: vertikal scrollt der Browser, horizontale Gesten
+	     gehören der Seite (sonst bricht er sie mit pointercancel ab). overflow-hidden verhindert
 	     eine Scrollleiste, solange der Inhalt gleitet. -->
 	<main
-			class="no-scrollbar flex min-h-0 w-full flex-1 touch-pan-y flex-col overflow-hidden pt-2"
+		class="no-scrollbar flex min-h-0 w-full flex-1 touch-pan-y flex-col overflow-hidden pt-2"
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
 		onpointerup={onPointerUp}
@@ -199,66 +206,69 @@
 			e.preventDefault();
 		}}
 	>
-		<!-- Raster: alter und neuer Tab liegen während des Übergangs übereinander -->
+		<!-- Raster: alle Panels liegen übereinander und bleiben dauerhaft im DOM -->
 		<div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]">
-			{#key aktiv}
-				<div
-				bind:this={panelEl}
+			<div
+				bind:this={panelRefs.haus}
+				role="tabpanel"
+				id="panel-haus"
+				aria-labelledby="tab-haus"
+				aria-hidden={aktiv !== 'haus'}
+				style={panelStyle('haus')}
 				class="no-scrollbar col-start-1 row-start-1 flex min-h-0 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
-				in:fly={einblenden}
-				out:fly={ausblenden}
 			>
-					{#if aktiv === 'haus'}
-						<div
-							role="tabpanel"
-							id="panel-haus"
-							aria-labelledby="tab-haus"
-							class="flex flex-col items-center justify-center gap-5"
-						>
-							<!-- Gauge, Erzeugt und bezogen -->
-							<Verbrauch strom={data.strom} />
+				<div class="flex flex-col items-center justify-center gap-5">
+					<!-- Gauge, Erzeugt und bezogen -->
+					<Verbrauch strom={data.strom} />
 
-							<!-- Wärme: Raumtemperatur und Warmwasser -->
-							<Waerme initial={data.haus} />
+					<!-- Wärme: Raumtemperatur und Warmwasser -->
+					<Waerme initial={data.haus} />
 
-							<!-- Haustür: Klingel und Türöffner -->
-							<Tuer
-								klingelAktivInitial={data.haustuer.klingelAktiv}
-								mutedUntilInitial={data.haustuer.mutedUntil}
-							/>
-						</div>
-					{:else if aktiv === 'rollos'}
-						<div
-							role="tabpanel"
-							id="panel-rollos"
-							aria-labelledby="tab-rollos"
-							class="flex h-full min-h-full w-full flex-1 flex-col"
-						>
-							<Rollos />
-						</div>
-					{:else if aktiv === 'bad'}
-						<div
-							role="tabpanel"
-							id="panel-bad"
-							aria-labelledby="tab-bad"
-							class="flex h-full min-h-full w-full flex-1 flex-col"
-						>
-							<Bad
-								initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }}
-							/>
-						</div>
-					{:else if aktiv === 'keller'}
-						<div
-							role="tabpanel"
-							id="panel-keller"
-							aria-labelledby="tab-keller"
-							class="flex h-full min-h-full w-full flex-1 flex-col"
-						>
-							<Keller />
-						</div>
-					{/if}
+					<!-- Haustür: Klingel und Türöffner -->
+					<Tuer
+						klingelAktivInitial={data.haustuer.klingelAktiv}
+						mutedUntilInitial={data.haustuer.mutedUntil}
+					/>
 				</div>
-			{/key}
+			</div>
+
+			<div
+				bind:this={panelRefs.rollos}
+				role="tabpanel"
+				id="panel-rollos"
+				aria-labelledby="tab-rollos"
+				aria-hidden={aktiv !== 'rollos'}
+				style={panelStyle('rollos')}
+				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+			>
+				<Rollos />
+			</div>
+
+			<div
+				bind:this={panelRefs.bad}
+				role="tabpanel"
+				id="panel-bad"
+				aria-labelledby="tab-bad"
+				aria-hidden={aktiv !== 'bad'}
+				style={panelStyle('bad')}
+				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+			>
+				<Bad
+					initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }}
+				/>
+			</div>
+
+			<div
+				bind:this={panelRefs.keller}
+				role="tabpanel"
+				id="panel-keller"
+				aria-labelledby="tab-keller"
+				aria-hidden={aktiv !== 'keller'}
+				style={panelStyle('keller')}
+				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+			>
+				<Keller />
+			</div>
 		</div>
 	</main>
 </Viewport>
