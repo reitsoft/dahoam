@@ -94,74 +94,144 @@
 	const ringHintergrund = $derived(ringFarben ? `${ringFarben}, ${SPUR}` : SPUR);
 </script>
 
-<!-- Gauge: Beschriftung sitzt in den oberen Ecken, dort ist neben dem Kreis Platz -->
-<div class="w-full">
-	<div class="-mb-6 flex items-start justify-between px-1">
-		<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Verbrauch</h2>
+<!--
+	Der Bereich füllt die ihm zugeteilte Höhe (flex-1). Die Gauge wird als Quadrat so groß wie möglich
+	hineingesetzt: begrenzt von der Breite (84 %) oder der Höhe. Kopfzeile und Werte-Zeile liegen
+	innerhalb dieses Quadrats (oben in den Ecken, unten in der Öffnung) und skalieren mit.
+-->
+<div class="gaugebox min-h-0 w-full flex-1">
+	<div class="gauge relative">
+		<!-- Kopfzeile: in den oberen Ecken, dort ist neben dem Kreis Platz -->
+		<div class="gauge-kopf absolute flex items-start justify-between">
+			<h2 class="kopf-titel font-light tracking-[0.22em] text-cream-300 uppercase">Verbrauch</h2>
 
-		<div class="text-right leading-tight">
-			<div class="text-sm font-semibold text-cream-100 tabular-nums">
-				{fmt(monatKwh, 0)}<span class="ml-1 font-light text-cream-300">kWh</span>
-			</div>
-			<div class="text-xs font-light text-cream-300/70">diesen Monat</div>
-		</div>
-	</div>
-
-	<div
-		class="gauge relative mx-auto aspect-square w-[80%]"
-		role="img"
-		aria-label="Heute gesamt {fmt(gesamtKwh)} Kilowattstunden, davon {fmt(
-			pvKwh
-		)} aus PV und {fmt(netzKwh)} aus dem Netz"
-	>
-		<!-- Glow: unscharfe Kopie des Ringes, nimmt die Farben des Verlaufs mit -->
-		{#if ringFarben}
-			<div class="gauge-glow absolute inset-[8%]" aria-hidden="true">
-				<div class="gauge-ring h-full w-full rounded-full" style:background={ringFarben}></div>
-			</div>
-		{/if}
-
-		<!-- Ring: Öffnung unten, PV und Netz berühren sich -->
-		<div class="gauge-ring-huelle absolute inset-[8%]">
-			<div class="gauge-ring h-full w-full rounded-full" style:background={ringHintergrund}></div>
-		</div>
-
-		<!-- Mitte: dunkles Metall mit Lichtstich oben links, Zahl dezent eingelassen -->
-		<div class="gauge-scheibe absolute inset-[23%] flex items-center justify-center rounded-full">
-			<div class="flex items-baseline gap-[0.2em]">
-				<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
-				<span class="gauge-einheit font-light text-cream-300">kWh</span>
+			<div class="text-right leading-tight">
+				<div class="kopf-wert font-semibold text-cream-100 tabular-nums">
+					{fmt(monatKwh, 0)}<span class="ml-1 font-light text-cream-300">kWh</span>
+				</div>
+				<div class="kopf-label font-light text-cream-300/70">diesen Monat</div>
 			</div>
 		</div>
-	</div>
-</div>
 
-<!-- Erzeugt und bezogen nebeneinander: sitzt in der Öffnung der Gauge, näher am Ring -->
-<div class="-mt-14 grid w-full max-w-xs grid-cols-2 divide-x divide-ink-800">
-	<div class="px-3 text-center">
+		<!-- Ring, Glow und Mitte -->
 		<div
-			class="flex items-center justify-center gap-1.5 text-2xl font-semibold text-orange-500 tabular-nums"
+			class="absolute inset-0"
+			role="img"
+			aria-label="Heute gesamt {fmt(gesamtKwh)} Kilowattstunden, davon {fmt(
+				pvKwh
+			)} aus PV und {fmt(netzKwh)} aus dem Netz"
 		>
-			<Sun class="h-5 w-5 shrink-0 stroke-[1.75]" />
-			<span>{fmt(pvKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh{istDummy ? '*' : ''}</span></span>
+			<!-- Glow: unscharfe Kopie des Ringes, nimmt die Farben des Verlaufs mit -->
+			{#if ringFarben}
+				<div class="gauge-glow absolute inset-[8%]" aria-hidden="true">
+					<div class="gauge-ring h-full w-full rounded-full" style:background={ringFarben}></div>
+				</div>
+			{/if}
+
+			<!-- Ring: Öffnung unten, PV und Netz berühren sich -->
+			<div class="gauge-ring-huelle absolute inset-[8%]">
+				<div class="gauge-ring h-full w-full rounded-full" style:background={ringHintergrund}></div>
+			</div>
+
+			<!-- Mitte: dunkles Metall mit Lichtstich oben links, Zahl dezent eingelassen -->
+			<div
+				class="gauge-scheibe absolute inset-[23%] flex items-center justify-center rounded-full"
+			>
+				<div class="flex items-baseline gap-[0.2em]">
+					<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
+					<span class="gauge-einheit font-light text-cream-300">kWh</span>
+				</div>
+			</div>
 		</div>
-		<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">PV-Erzeugung</div>
-	</div>
-	<div class="px-3 text-center">
-		<div
-			class="flex items-center justify-center gap-1.5 text-2xl font-semibold text-teal-500 tabular-nums"
-		>
-			<Zap class="h-5 w-5 shrink-0 stroke-[1.75]" />
-			<span>{fmt(netzKwh)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span></span>
+
+		<!-- Erzeugt und bezogen nebeneinander: sitzt in der Öffnung der Gauge -->
+		<div class="gauge-zeile absolute grid grid-cols-2 divide-x divide-ink-800">
+			<div class="px-[3cqw] text-center">
+				<div
+					class="zeile-wert flex items-center justify-center gap-[1.6cqw] font-semibold text-orange-500 tabular-nums"
+				>
+					<Sun class="h-[clamp(14px,8cqw,22px)] w-[clamp(14px,8cqw,22px)] shrink-0 stroke-[1.75]" />
+					<span
+						>{fmt(pvKwh)}<span class="zeile-einheit ml-1 font-light text-cream-300"
+							>kWh{istDummy ? '*' : ''}</span
+						></span
+					>
+				</div>
+				<div class="zeile-label mt-0.5 font-light tracking-wide text-cream-300/70">
+					PV-Erzeugung
+				</div>
+			</div>
+			<div class="px-[3cqw] text-center">
+				<div
+					class="zeile-wert flex items-center justify-center gap-[1.6cqw] font-semibold text-teal-500 tabular-nums"
+				>
+					<Zap class="h-[clamp(14px,8cqw,22px)] w-[clamp(14px,8cqw,22px)] shrink-0 stroke-[1.75]" />
+					<span
+						>{fmt(netzKwh)}<span class="zeile-einheit ml-1 font-light text-cream-300">kWh</span></span
+					>
+				</div>
+				<div class="zeile-label mt-0.5 font-light tracking-wide text-cream-300/70">Netzbezug</div>
+			</div>
 		</div>
-		<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Netzbezug</div>
 	</div>
 </div>
 
 <style>
-	/* Gauge: Schriftgrößen skalieren mit der Breite der Anzeige */
+	/* Platzhalter für die Gauge: bekommt seine Höhe vom Eltern-Flex und stellt sie als
+	   Container (cqw/cqh) für die Größe der Gauge bereit */
+	.gaugebox {
+		container-type: size;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Gauge: Quadrat, begrenzt von Breite (84 %) und Höhe, mindestens 9 rem.
+	   Als eigener Container skaliert alles darin (Schrift, Abstände) mit ihrer Breite. */
 	.gauge {
 		container-type: inline-size;
+		flex: none;
+		aspect-ratio: 1;
+		width: min(84cqw, max(100cqh, 9rem));
+	}
+
+	/* Kopfzeile und Werte-Zeile ragen seitlich über das Quadrat hinaus, bis zur Breite des Bereichs */
+	.gauge-kopf {
+		top: 0;
+		left: -9.5cqw;
+		right: -9.5cqw;
+		padding-inline: 0.4cqw;
+	}
+
+	.gauge-zeile {
+		bottom: 1cqw;
+		left: -9.5cqw;
+		right: -9.5cqw;
+	}
+
+	.kopf-titel {
+		font-size: clamp(10px, 4.6cqw, 12px);
+	}
+
+	.kopf-wert {
+		font-size: clamp(12px, 5.6cqw, 15px);
+	}
+
+	.kopf-label {
+		font-size: clamp(10px, 4.6cqw, 12px);
+	}
+
+	.zeile-wert {
+		font-size: clamp(16px, 9.4cqw, 26px);
+		line-height: 1.3;
+	}
+
+	.zeile-einheit {
+		font-size: clamp(11px, 5.4cqw, 15px);
+	}
+
+	.zeile-label {
+		font-size: clamp(10px, 4.8cqw, 13px);
 	}
 
 	.gauge-wert {

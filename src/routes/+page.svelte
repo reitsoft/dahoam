@@ -49,7 +49,12 @@
 	const TRANSITION_EIN = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out';
 	const TRANSITION_AUS = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-in';
 	const NULL_VERSATZ = 'translate3d(0, 0, 0)';
-	const VERSATZ = 64; // px, so weit rücken inaktive Panels nach oben bzw. unten
+	const VERSATZ = 64; // px, Mindestabstand, in dem inaktive Panels über bzw. unter dem aktiven geparkt sind
+	const AUSLAUF = 48; // px, so weit gleitet der abgehende Inhalt über die Fingerposition hinaus
+
+	// Aktueller Parkabstand. Beim Wechsel wird er auf mindestens "Wischweg + Auslauf" gesetzt, damit der
+	// abgehende Inhalt immer in Wischrichtung weitergleitet und nie zurückspringt.
+	let abstand = $state(VERSATZ);
 
 	// Das Panel des aktiven Tabs; der Versatz wird direkt am Element gesetzt, nicht über State.
 	let panelEl = $state<HTMLElement>();
@@ -69,7 +74,7 @@
 			return `opacity: 1; transform: ${NULL_VERSATZ}; transition: ${TRANSITION_EIN};`;
 		}
 		// Tabs oberhalb des aktiven liegen oben, Tabs darunter unten
-		const y = indexVon(id) < indexVon(aktiv) ? -VERSATZ : VERSATZ;
+		const y = indexVon(id) < indexVon(aktiv) ? -abstand : abstand;
 		return `opacity: 0; transform: translate3d(0, ${y}px, 0); transition: ${TRANSITION_AUS}; pointer-events: none;`;
 	}
 
@@ -147,7 +152,9 @@
 		const ziel = nachbar(dy);
 
 		if (ziel && genug) {
-			// Der alte Inhalt gleitet vom aktuellen Versatz aus weiter, der neue gleitet ein
+			// Der alte Inhalt gleitet vom aktuellen Versatz aus in Wischrichtung weiter und blendet aus,
+			// der neue gleitet ein. Der Parkabstand liegt dafür immer hinter der Fingerposition.
+			abstand = Math.max(VERSATZ, Math.abs(dy) + AUSLAUF);
 			waehle(ziel.id);
 		} else {
 			zurueckGleiten();
@@ -221,9 +228,11 @@
 					aria-label="Haus"
 					inert={aktiv !== 'haus'}
 					style={panelStyle('haus')}
-					class="tab-panel col-start-1 row-start-1 flex min-h-0 flex-col overflow-hidden px-10"
+					class="tab-panel col-start-1 row-start-1 flex h-full min-h-0 w-full flex-col overflow-hidden px-10"
 				>
-					<div class="flex flex-col items-center justify-center gap-5">
+					<!-- Spalte füllt die Höhe: Verbrauch (flex-1) nimmt den Rest, Wärme und Haustür
+					     (shrink-0) bleiben in natürlicher Größe, der Abstand wächst mit der Bildschirmhöhe -->
+					<div class="flex min-h-0 w-full flex-1 flex-col gap-[clamp(0.75rem,2.5dvh,1.5rem)] pb-4">
 						<!-- Gauge, Erzeugt und bezogen -->
 						<Verbrauch strom={data.strom} />
 
