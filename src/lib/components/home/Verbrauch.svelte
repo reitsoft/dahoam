@@ -28,70 +28,38 @@
 		v.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
 
 	// ---------------------------------------------------------------------
-	// Gauge-Ring
+	// Teilkreis-Gauge (SVG): 270° Bogen mit Öffnung unten (135° -> 405°)
 	// ---------------------------------------------------------------------
-	const SWEEP = 270; // Grad, die Öffnung liegt unten
-	const START = 225; // Grad im Kegelverlauf (0 = oben, im Uhrzeigersinn): 225 = unten links
-	const FADE_MAX = 120; // Grad, maximale Länge des Verlaufs an den äußeren Enden
+	const SIZE = 220;
+	const CX = SIZE / 2;
+	const CY = SIZE / 2;
+	const R = 78;
+	const STROKE_W = 13;
+	const CIRCUMFERENCE = 2 * Math.PI * R;
+	const SWEEP_DEG = 270;
+	const START_DEG = 135; // 0° = rechts (3 Uhr), 135° = unten links, im Uhrzeigersinn bis 405° = unten rechts
+	const ARC_LEN = (CIRCUMFERENCE * SWEEP_DEG) / 360;
 
-	// basis = Grundfarbe, hell = hellerer Ton, der im Verlauf kurz vor dem Ausblenden aufleuchtet
-	const ORANGE = { basis: '226 103 47', hell: '244 166 88' };
-	const TEAL = { basis: '42 157 184', hell: '92 196 220' };
+	const pvLen = $derived(ARC_LEN * pvAnteil);
+	const netzLen = $derived(Math.max(0, ARC_LEN - pvLen));
 
-	type Segment = { farbe: typeof ORANGE; von: number; bis: number };
+	function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+		const rad = (angleDeg * Math.PI) / 180;
+		return {
+			x: cx + r * Math.cos(rad),
+			y: cy + r * Math.sin(rad)
+		};
+	}
 
-	const farbe = (rgb: string, alpha: number) => `rgb(${rgb} / ${alpha})`;
-	const deg = (v: number) => `${v.toFixed(2)}deg`;
+	function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+		const start = polarToCartesian(cx, cy, r, startAngle);
+		const end = polarToCartesian(cx, cy, r, endAngle);
+		const sweep = endAngle - startAngle;
+		const largeArcFlag = sweep > 180 ? '1' : '0';
+		return `M ${start.x.toFixed(3)} ${start.y.toFixed(3)} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`;
+	}
 
-	// Schwache Spur, die den Bogen auch dort andeutet, wo er ins Dunkle ausläuft
-	const SPUR = `conic-gradient(from ${START}deg, rgb(255 255 255 / 0.04) 0deg ${SWEEP}deg, transparent ${SWEEP}deg)`;
-
-	/**
-	 * Kegelverlauf der Farben: PV (Orange) beginnt links unten, Netz (Teal) endet rechts unten.
-	 * An den äußeren Enden laufen beide über einen helleren Ton ins Dunkle aus. Dort, wo
-	 * PV und Netz zusammentreffen, stoßen die vollen Farben mit harter Kante und ohne Lücke
-	 * aneinander.
-	 */
-	const ringFarben = $derived.by((): string | null => {
-		const pvEnde = SWEEP * pvAnteil;
-		const segmente: Segment[] = [];
-		if (pvKwh > 0) segmente.push({ farbe: ORANGE, von: 0, bis: pvEnde });
-		if (netzKwh > 0) segmente.push({ farbe: TEAL, von: pvEnde, bis: SWEEP });
-		if (segmente.length === 0) return null;
-
-		// Anteil des Segments, über den der Verlauf laufen darf (bei nur einem Segment an beiden Enden)
-		const anteil = segmente.length === 1 ? 0.45 : 0.9;
-		const stops: string[] = [];
-
-		segmente.forEach((s, i) => {
-			const c = s.farbe;
-			const f = Math.min(FADE_MAX, (s.bis - s.von) * anteil);
-
-			if (i === 0) {
-				stops.push(
-					`${farbe(c.basis, 0)} ${deg(s.von)}`,
-					`${farbe(c.hell, 0.9)} ${deg(s.von + f * 0.6)}`,
-					`${farbe(c.basis, 1)} ${deg(s.von + f)}`
-				);
-			} else {
-				stops.push(`${farbe(c.basis, 1)} ${deg(s.von)}`);
-			}
-
-			if (i === segmente.length - 1) {
-				stops.push(
-					`${farbe(c.basis, 1)} ${deg(s.bis - f)}`,
-					`${farbe(c.hell, 0.9)} ${deg(s.bis - f * 0.4)}`,
-					`${farbe(c.basis, 0)} ${deg(s.bis)}`
-				);
-			} else {
-				stops.push(`${farbe(c.basis, 1)} ${deg(s.bis)}`);
-			}
-		});
-
-		return `conic-gradient(from ${START}deg, ${stops.join(', ')})`;
-	});
-
-	const ringHintergrund = $derived(ringFarben ? `${ringFarben}, ${SPUR}` : SPUR);
+	const trackPath = describeArc(CX, CY, R, START_DEG, START_DEG + SWEEP_DEG);
 </script>
 
 <!--
@@ -113,7 +81,7 @@
 			</div>
 		</div>
 
-		<!-- Ring, Glow und Mitte -->
+		<!-- Hintergrund-Lichthöfe, Ring-Architektur und innere Scheibe -->
 		<div
 			class="absolute inset-0"
 			role="img"
@@ -121,21 +89,133 @@
 				pvKwh
 			)} aus PV und {fmt(netzKwh)} aus dem Netz"
 		>
-			<!-- Glow: unscharfe Kopie des Ringes, nimmt die Farben des Verlaufs mit -->
-			{#if ringFarben}
-				<div class="gauge-glow absolute inset-[8%]" aria-hidden="true">
-					<div class="gauge-ring h-full w-full rounded-full" style:background={ringFarben}></div>
-				</div>
-			{/if}
+			<!-- Weicher Hintergrund-Schimmer wie in der Vorlage (Orange links, Teal rechts) -->
+			<div class="gauge-ambient pointer-events-none absolute inset-[-18%]" aria-hidden="true"></div>
 
-			<!-- Ring: Öffnung unten, PV und Netz berühren sich -->
-			<div class="gauge-ring-huelle absolute inset-[8%]">
-				<div class="gauge-ring h-full w-full rounded-full" style:background={ringHintergrund}></div>
-			</div>
+			<!-- Mehrschichtiger Ring mit Glanzpunkt, Spur und aktiven PV/Netz-Segmenten -->
+			<svg
+				viewBox="0 0 {SIZE} {SIZE}"
+				class="gauge-svg relative z-10 h-full w-full overflow-visible"
+				aria-hidden="true"
+			>
+				<defs>
+					<filter id="vorlage-glow" x="-40%" y="-40%" width="180%" height="180%">
+						<feGaussianBlur stdDeviation="5.5" result="blur" />
+						<feMerge>
+							<feMergeNode in="blur" />
+							<feMergeNode in="SourceGraphic" />
+						</feMerge>
+					</filter>
 
-			<!-- Mitte: dunkles Metall mit Lichtstich oben links, Zahl dezent eingelassen -->
+					<filter id="vorlage-spec-glow" x="-60%" y="-60%" width="220%" height="220%">
+						<feGaussianBlur stdDeviation="3.2" result="blur" />
+						<feMerge>
+							<feMergeNode in="blur" />
+							<feMergeNode in="SourceGraphic" />
+						</feMerge>
+					</filter>
+
+					<!-- PV: Orange-Verlauf mit hellem Kern -->
+					<linearGradient id="pv-vorlage-grad" x1="15%" y1="90%" x2="85%" y2="15%">
+						<stop offset="0%" stop-color="rgb(226 103 47 / 0.25)" />
+						<stop offset="35%" stop-color="rgb(226 103 47 / 0.95)" />
+						<stop offset="80%" stop-color="rgb(248 168 92 / 1)" />
+						<stop offset="100%" stop-color="rgb(255 224 178 / 1)" />
+					</linearGradient>
+
+					<!-- Netz: Teal-Verlauf mit hellem Akzent -->
+					<linearGradient id="netz-vorlage-grad" x1="80%" y1="15%" x2="85%" y2="95%">
+						<stop offset="0%" stop-color="rgb(110 225 245 / 0.95)" />
+						<stop offset="45%" stop-color="rgb(42 157 184 / 0.95)" />
+						<stop offset="100%" stop-color="rgb(20 92 112 / 0.35)" />
+					</linearGradient>
+
+					<!-- Metallischer Rahmenverlauf rund um den Ring -->
+					<linearGradient id="bezel-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+						<stop offset="0%" stop-color="rgb(255 255 255 / 0.42)" />
+						<stop offset="35%" stop-color="rgb(255 255 255 / 0.08)" />
+						<stop offset="70%" stop-color="rgb(8 11 18 / 0.65)" />
+						<stop offset="100%" stop-color="rgb(255 255 255 / 0.16)" />
+					</linearGradient>
+				</defs>
+
+				<!-- Äußerer dunkler Stufenring mit feiner Lichtkante -->
+				<circle
+					cx={CX}
+					cy={CY}
+					r={R + STROKE_W * 1.15}
+					fill="rgb(13 18 28 / 0.72)"
+					stroke="url(#bezel-grad)"
+					stroke-width="1.2"
+				/>
+
+				<!-- Feiner äußerer Zierkreis wie in der Vorlage -->
+				<circle
+					cx={CX}
+					cy={CY}
+					r={R + STROKE_W * 0.72}
+					fill="none"
+					stroke="rgb(255 255 255 / 0.07)"
+					stroke-width="0.9"
+				/>
+
+				<!-- Eingelassene 270°-Teilkreis-Spur -->
+				<path
+					d={trackPath}
+					fill="none"
+					stroke="rgb(7 10 16 / 0.85)"
+					stroke-width={STROKE_W + 4}
+					stroke-linecap="round"
+				/>
+				<path
+					d={trackPath}
+					fill="none"
+					stroke="rgb(255 255 255 / 0.06)"
+					stroke-width={STROKE_W}
+					stroke-linecap="round"
+				/>
+
+				<!-- Aktiver PV-Bogen (Orange) -->
+				{#if pvKwh > 0 && pvLen > 0}
+					<path
+						d={trackPath}
+						fill="none"
+						stroke="url(#pv-vorlage-grad)"
+						stroke-width={STROKE_W - 1}
+						stroke-linecap="round"
+						stroke-dasharray="{pvLen.toFixed(2)} {CIRCUMFERENCE.toFixed(2)}"
+						filter="url(#vorlage-glow)"
+					/>
+				{/if}
+
+				<!-- Aktiver Netzbezug-Bogen (Teal) -->
+				{#if netzKwh > 0 && netzLen > 0}
+					<path
+						d={trackPath}
+						fill="none"
+						stroke="url(#netz-vorlage-grad)"
+						stroke-width={STROKE_W - 1}
+						stroke-linecap="round"
+						stroke-dasharray="{netzLen.toFixed(2)} {CIRCUMFERENCE.toFixed(2)}"
+						stroke-dashoffset={(-pvLen).toFixed(2)}
+						filter="url(#vorlage-glow)"
+					/>
+				{/if}
+
+				<!-- Heller Lichtreflex oben links am äußeren Ring (inspiriert von der Vorlage) -->
+				<!-- <path
+					d={describeArc(CX, CY, R + STROKE_W * 0.72, 195, 232)}
+					fill="none"
+					stroke="rgb(215 242 255 / 0.85)"
+					stroke-width="2"
+					stroke-linecap="round"
+					filter="url(#vorlage-spec-glow)"
+				/> -->
+			</svg>
+
+			<!-- Innere tiefe Scheibe mit weichem Rand und zentralem Gesamtwert -->
 			<div
-				class="gauge-scheibe absolute inset-[23%] flex items-center justify-center rounded-full"
+				class="gauge-scheibe absolute inset-[24.5%] z-20 flex items-center justify-center rounded-full"
 			>
 				<div class="flex items-baseline gap-[0.2em]">
 					<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
@@ -145,7 +225,7 @@
 		</div>
 
 		<!-- Erzeugt und bezogen nebeneinander: sitzt in der Öffnung der Gauge -->
-		<div class="gauge-zeile absolute grid grid-cols-2 divide-x divide-ink-800">
+		<div class="gauge-zeile relative z-20 grid grid-cols-2 divide-x divide-ink-800">
 			<div class="px-[3cqw] text-center">
 				<div
 					class="zeile-wert flex items-center justify-center gap-[1.6cqw] font-semibold text-orange-500 tabular-nums"
@@ -177,8 +257,6 @@
 </div>
 
 <style>
-	/* Platzhalter für die Gauge: bekommt seine Höhe vom Eltern-Flex und stellt sie als
-	   Container (cqw/cqh) für die Größe der Gauge bereit */
 	.gaugebox {
 		container-type: size;
 		display: flex;
@@ -186,8 +264,6 @@
 		justify-content: center;
 	}
 
-	/* Gauge: Quadrat, begrenzt von Breite (84 %) und Höhe, mindestens 9 rem.
-	   Als eigener Container skaliert alles darin (Schrift, Abstände) mit ihrer Breite. */
 	.gauge {
 		container-type: inline-size;
 		flex: none;
@@ -195,7 +271,6 @@
 		width: min(84cqw, max(100cqh, 9rem));
 	}
 
-	/* Kopfzeile und Werte-Zeile ragen seitlich über das Quadrat hinaus, bis zur Breite des Bereichs */
 	.gauge-kopf {
 		top: 0;
 		left: -9.5cqw;
@@ -204,7 +279,8 @@
 	}
 
 	.gauge-zeile {
-		bottom: 1cqw;
+		position: absolute;
+		bottom: -14cqw;
 		left: -9.5cqw;
 		right: -9.5cqw;
 	}
@@ -238,91 +314,37 @@
 		font-size: 11.5cqw;
 		line-height: 1;
 		text-shadow:
-			0 0 14px rgb(255 255 255 / 0.16),
-			0 1px 1px rgb(0 0 0 / 0.55);
+			0 2px 12px rgb(0 0 0 / 0.7),
+			0 0 18px rgb(255 255 255 / 0.12);
 	}
 
 	.gauge-einheit {
 		font-size: 4.4cqw;
 	}
 
-	/* Glow: der Ring selbst ist maskiert, der Weichzeichner sitzt deshalb auf der Hülle */
-	.gauge-glow {
-		filter: blur(3.2cqw);
-		opacity: 0.75;
+	/* Hintergrund-Lichthöfe wie in der Vorlage: links warmes Orange, rechts kühles Teal */
+	.gauge-ambient {
+		background:
+			radial-gradient(45% 45% at 14% 58%, rgb(226 103 47 / 0.22), transparent 72%),
+			radial-gradient(45% 45% at 88% 52%, rgb(42 157 184 / 0.22), transparent 72%),
+			radial-gradient(60% 60% at 50% 45%, rgb(16 24 40 / 0.55), transparent 75%);
+		filter: blur(18px);
 	}
 
-	/* Ring: Ausschnitt aus einem Kreis, innen 69 % und außen 100 % der Ring-Breite.
-	   Die Hülle trägt den Schatten, weil die Maske am Ring selbst ihn sonst abschneiden würde. */
-	.gauge-ring-huelle {
-		filter: drop-shadow(0 3px 5px rgb(var(--shadow-rgb) / 0.5));
-	}
-
-	.gauge-ring {
-		-webkit-mask: radial-gradient(
-			circle farthest-side,
-			transparent 68.6%,
-			#000 69%,
-			#000 99.4%,
-			transparent 100%
-		);
-		mask: radial-gradient(
-			circle farthest-side,
-			transparent 68.6%,
-			#000 69%,
-			#000 99.4%,
-			transparent 100%
-		);
-	}
-
-	/* Mitte der Gauge: dunkles, fein gebürstetes Metall, Lichtstich von oben links,
-	   innen zur unteren rechten Kante hin abgedunkelt, dazu ein weicher Schlagschatten */
+	/* Tiefe dunkle Scheibe mit weichem Schatten und feiner Kanten-Tiefe */
 	.gauge-scheibe {
 		background:
 			radial-gradient(
-				110% 110% at 28% 16%,
-				rgb(255 255 255 / 0.13) 0%,
-				rgb(255 255 255 / 0.04) 38%,
-				transparent 65%
+				115% 105% at 35% 15%,
+				rgb(255 255 255 / 0.06) 0%,
+				rgb(255 255 255 / 0.015) 42%,
+				transparent 70%
 			),
-			repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.02) 0deg 2deg, transparent 2deg 4deg),
-			conic-gradient(
-				from 20deg,
-				#2a2b31,
-				#3a3c44,
-				#202126,
-				#33353c,
-				#2a2b31,
-				#393b43,
-				#202126,
-				#33353c,
-				#2a2b31
-			);
+			radial-gradient(circle at 50% 55%, #121722 0%, #0b0e15 85%);
+		border: 1px solid rgb(255 255 255 / 0.09);
 		box-shadow:
-			inset -6px -10px 18px rgb(0 0 0 / 0.35),
-			inset 3px 4px 10px rgb(255 255 255 / 0.04),
-			0 4px 8px rgb(var(--shadow-rgb) / 0.6),
-			0 16px 30px rgb(var(--shadow-rgb) / 0.55);
-	}
-
-	/* Rand: nur oben links als feine helle Kante, läuft nach unten rechts aus */
-	.gauge-scheibe::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: 9999px;
-		padding: 1px;
-		background: linear-gradient(
-			145deg,
-			rgb(255 255 255 / 0.4) 0%,
-			rgb(255 255 255 / 0.1) 30%,
-			transparent 55%
-		);
-		-webkit-mask:
-			linear-gradient(#000 0 0) content-box,
-			linear-gradient(#000 0 0);
-		-webkit-mask-composite: xor;
-		mask-composite: exclude;
-		pointer-events: none;
+			inset 0 2px 6px rgb(0 0 0 / 0.75),
+			inset 0 1px 0 rgb(255 255 255 / 0.12),
+			0 12px 28px rgb(0 0 0 / 0.65);
 	}
 </style>
