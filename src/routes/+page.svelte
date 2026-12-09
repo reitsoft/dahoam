@@ -2,7 +2,6 @@
 <!-- Ref: https://www.behance.net/gallery/145348115/Smart-Home?utm_source=Pinterest&utm_medium=organic -->
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { cubicOut } from 'svelte/easing';
 
 	import Viewport from '$lib/components/Viewport.svelte';
 	import AppHeader from '$lib/components/AppHeader.svelte';
@@ -41,13 +40,17 @@
 
 	// ---------------------------------------------------------------------
 	// Übergang zwischen den Tabs: alle Panels bleiben im DOM, damit
-	// Glas-Effekte, Masken und Bilder auf Mobile nicht neu aufgebaut werden
+	// Glas-Effekte, Masken und Bilder auf Mobile nicht neu aufgebaut werden.
+	// Jedes Panel hat IMMER eine Transform (translate3d) und eine eigene Ebene
+	// (.tab-panel mit will-change), sonst wird die Ebene am Ende der Animation
+	// verworfen und neu gerastert, und das ist als Flackern sichtbar.
 	// ---------------------------------------------------------------------
 	const reduziert = () =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const TRANSITION_EIN = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out';
 	const TRANSITION_AUS = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-in';
+	const NULL_VERSATZ = 'translate3d(0, 0, 0)';
 
 	// Das Panel des aktiven Tabs; der Versatz wird direkt am Element gesetzt, nicht über State.
 	let panelEl = $state<HTMLElement>();
@@ -60,15 +63,15 @@
 	function panelStyle(id: TabId) {
 		if (reduziert()) {
 			return id === aktiv
-				? 'opacity: 1; transform: translateX(0);'
-				: 'opacity: 0; pointer-events: none;';
+				? `opacity: 1; transform: ${NULL_VERSATZ};`
+				: `opacity: 0; transform: ${NULL_VERSATZ}; pointer-events: none;`;
 		}
 		if (id === aktiv) {
-			return `opacity: 1; transform: translateX(0); transition: ${TRANSITION_EIN};`;
+			return `opacity: 1; transform: ${NULL_VERSATZ}; transition: ${TRANSITION_EIN};`;
 		}
 		const istVorheriger = indexVon(id) < indexVon(aktiv);
 		const x = istVorheriger ? -64 : 64;
-		return `opacity: 0; transform: translateX(${x}px); transition: ${TRANSITION_AUS}; pointer-events: none;`;
+		return `opacity: 0; transform: translate3d(${x}px, 0, 0); transition: ${TRANSITION_AUS}; pointer-events: none;`;
 	}
 
 	// ---------------------------------------------------------------------
@@ -99,7 +102,8 @@
 	function zurueckGleiten() {
 		if (!panelEl) return;
 		panelEl.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
-		panelEl.style.transform = '';
+		// Nicht '' setzen: ohne Transform fällt die Compositing-Ebene weg
+		panelEl.style.transform = NULL_VERSATZ;
 	}
 
 	function onPointerDown(e: PointerEvent) {
@@ -126,7 +130,7 @@
 
 		// Gummiband, wenn es in diese Richtung keinen weiteren Tab gibt
 		const versatz = nachbar(dx) ? dx : dx * GUMMIBAND;
-		if (panelEl) panelEl.style.transform = `translateX(${versatz}px)`;
+		if (panelEl) panelEl.style.transform = `translate3d(${versatz}px, 0, 0)`;
 	}
 
 	function onPointerUp(e: PointerEvent) {
@@ -206,16 +210,17 @@
 			e.preventDefault();
 		}}
 	>
-		<!-- Raster: alle Panels liegen übereinander und bleiben dauerhaft im DOM -->
+		<!-- Raster: alle Panels liegen übereinander und bleiben dauerhaft im DOM.
+		     inert statt aria-hidden: inaktive Panels sind weder fokussierbar noch für Screenreader sichtbar. -->
 		<div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]">
 			<div
 				bind:this={panelRefs.haus}
 				role="tabpanel"
 				id="panel-haus"
 				aria-labelledby="tab-haus"
-				aria-hidden={aktiv !== 'haus'}
+				inert={aktiv !== 'haus'}
 				style={panelStyle('haus')}
-				class="no-scrollbar col-start-1 row-start-1 flex min-h-0 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+				class="tab-panel no-scrollbar col-start-1 row-start-1 flex min-h-0 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
 			>
 				<div class="flex flex-col items-center justify-center gap-5">
 					<!-- Gauge, Erzeugt und bezogen -->
@@ -237,9 +242,9 @@
 				role="tabpanel"
 				id="panel-rollos"
 				aria-labelledby="tab-rollos"
-				aria-hidden={aktiv !== 'rollos'}
+				inert={aktiv !== 'rollos'}
 				style={panelStyle('rollos')}
-				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+				class="tab-panel no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
 			>
 				<Rollos />
 			</div>
@@ -249,9 +254,9 @@
 				role="tabpanel"
 				id="panel-bad"
 				aria-labelledby="tab-bad"
-				aria-hidden={aktiv !== 'bad'}
+				inert={aktiv !== 'bad'}
 				style={panelStyle('bad')}
-				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+				class="tab-panel no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
 			>
 				<Bad
 					initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }}
@@ -263,12 +268,23 @@
 				role="tabpanel"
 				id="panel-keller"
 				aria-labelledby="tab-keller"
-				aria-hidden={aktiv !== 'keller'}
+				inert={aktiv !== 'keller'}
 				style={panelStyle('keller')}
-				class="no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
+				class="tab-panel no-scrollbar col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto px-10"
 			>
 				<Keller />
 			</div>
 		</div>
 	</main>
 </Viewport>
+
+<style>
+	/* Dauerhaft eigene Compositing-Ebene pro Panel. will-change: opacity macht das Panel außerdem
+	   durchgehend zum "Backdrop Root", damit sich die Glas-Flächen am Ende der Überblendung
+	   nicht plötzlich anders verhalten. */
+	.tab-panel {
+		will-change: transform, opacity;
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+</style>

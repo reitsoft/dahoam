@@ -118,11 +118,18 @@
 	});
 </script>
 
-<!-- Bad: nutzt die volle Höhe; Bild erstreckt sich bis unten, Kopfzeile oben, Werte & Lüfter im unteren Drittel -->
-<div class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4">
-	<!-- Bild bis nach unten gestreckt, oben und unten weich maskiert -->
+<!--
+	Bad: nutzt die volle Höhe; Bild erstreckt sich bis unten, Kopfzeile oben, Werte & Lüfter im unteren Drittel.
+	.sensor-glass, .glas, .buehne und .sensor-divider kommen aus der globalen layout.css;
+	--sensor-glass-bg hellt die Glas-Box gegenüber dem Standard (dunkel) auf.
+-->
+<div
+	class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4"
+	style="--sensor-glass-bg: rgb(124 124 124 / 0.05);"
+>
+	<!-- Bild bis nach unten gestreckt -->
 	<div
-		class="pointer-events-none absolute -inset-x-4 top-12 bottom-20 z-0 overflow-hidden"
+		class="bad-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-20 z-0 overflow-hidden"
 		aria-hidden="true"
 	>
 		<img src={bgBad} alt="" class="bad-ausschnitt h-full w-full object-cover opacity-85" />
@@ -289,56 +296,21 @@
 		transform: translateZ(0);
 	}
 
-	/* Weiche Maskierung an allen vier Seiten */
+	/* Weiche Maskierung an allen vier Seiten (identisch zu Keller) */
 	.bad-bild-huelle {
 		isolation: isolate;
-		transform: translate3d(0, -1px, 0);
+		transform: translateY(-1px);
 		padding-top: 1px;
 
 		-webkit-mask-image:
-			linear-gradient(to bottom, transparent 0%, #000 35%, #000 85%, transparent 100%),
-			linear-gradient(to right, transparent 0%, #000 35%, #000 82%, transparent 100%);
-
+			linear-gradient(to bottom, transparent 0%, #000 45%, #000 75%, transparent 100%),
+			linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
 		-webkit-mask-composite: source-in;
 
 		mask-image:
 			linear-gradient(to bottom, transparent 0%, #000 45%, #000 75%, transparent 100%),
 			linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
-
 		mask-composite: intersect;
-	}
-
-	/* Bühne: weicher Farbverlauf hinter dem Glas-Element */
-	.buehne::before {
-		content: '';
-		position: absolute;
-		inset: -14px -10px;
-		z-index: -1;
-		border-radius: 9999px;
-		background:
-			radial-gradient(60% 140% at 15% 100%, rgb(226 103 47 / 0.6), transparent 70%),
-			radial-gradient(55% 140% at 50% 115%, rgb(214 62 62 / 0.5), transparent 70%),
-			radial-gradient(60% 140% at 85% 100%, rgb(42 157 184 / 0.6), transparent 70%);
-		filter: blur(14px);
-		transform: translateZ(0);
-		pointer-events: none;
-	}
-
-	/* Glas: durchscheinende Fläche mit feiner heller Kante, verwischt, was dahinter liegt */
-	.glas {
-		background-image: linear-gradient(
-			135deg,
-			rgb(255 255 255 / 0.12) 0%,
-			rgb(255 255 255 / 0.03) 100%
-		);
-		border: 1px solid rgb(255 255 255 / 0.14);
-		-webkit-backdrop-filter: blur(14px) saturate(150%);
-		backdrop-filter: blur(14px) saturate(150%);
-		transform: translateZ(0);
-		backface-visibility: hidden;
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.18),
-			0 8px 24px rgb(var(--shadow-rgb) / 0.35);
 	}
 
 	/* Aktiver Button / Knob: eloxiertes Aluminium, fast schwarz */
@@ -368,23 +340,5 @@
 			inset 0 1px 0 rgb(255 255 255 / 0.28),
 			0 2px 3px rgb(var(--shadow-rgb) / 0.7),
 			0 5px 10px rgb(var(--shadow-rgb) / 0.55);
-	}
-
-	.sensor-glass {
-		background: rgba(124, 124, 124, 0.05);
-		border: 1px solid rgb(255 255 255 / 0.14);
-
-		-webkit-backdrop-filter: blur(18px) saturate(150%);
-		backdrop-filter: blur(18px) saturate(150%);
-		transform: translateZ(0);
-		backface-visibility: hidden;
-
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.16),
-			0 8px 24px rgb(0 0 0 / 0.16);
-	}
-
-	.sensor-divider {
-		border-left: 1px solid rgb(255 255 255 / 0.12);
 	}
 </style>

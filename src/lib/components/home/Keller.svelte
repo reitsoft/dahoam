@@ -12,7 +12,7 @@
 	import { lueftungsCheck } from '$lib/utilities/taupunkt';
 	import { createWeatherStore } from '$lib/stores/weather.svelte';
 	import { sensorStore } from '$lib/stores/sensors.sse.svelte';
-	import bgKeller from '$lib/assets/bg_keller.webp'; 
+	import bgKeller from '$lib/assets/bg_keller.webp';
 
 	const weatherStore = createWeatherStore();
 
@@ -241,39 +241,44 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && offen && schliessen()} />
 
-<!-- Keller: nutzt die volle Höhe; Bild erstreckt sich bis unten, Kopfzeile oben, Werte im unteren Drittel -->
-<div class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4">
+<!--
+	Keller: nutzt die volle Höhe; Bild erstreckt sich bis unten, Kopfzeile oben, Werte im unteren Drittel.
+	.sensor-glass, .glas, .buehne und .sensor-divider kommen aus der globalen layout.css;
+	--glass-border behält den grauen Rahmen der Glas-Spur.
+-->
+<div
+	class="relative flex h-full min-h-full w-full flex-1 flex-col justify-between pb-4"
+	style="--glass-border: rgba(100, 99, 99, 0.534);"
+>
 	<!-- Bild bis nach unten gestreckt, an allen Seiten weich maskiert -->
 	<div
-		class="keller-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-0 z-0 overflow-hidden"
+		class="keller-bild-huelle pointer-events-none absolute -inset-x-4 top-12 bottom-20 z-0 overflow-hidden"
 		aria-hidden="true"
 	>
 		<img src={bgKeller} alt="" class="keller-ausschnitt h-full w-full object-cover opacity-85" />
 	</div>
 
 	<!-- Kopfzeile: Titel links, Batterie rechts -->
-	<header
-		class="relative z-10 flex shrink-0 items-center justify-between px-1 pt-1"
-	>
+	<header class="relative z-10 flex shrink-0 items-center justify-between px-1 pt-1">
 		<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Keller</h2>
 
 		{#if keller?.batteryPercent != null}
 			<div class="relative justify-self-end">
 				<button
-	type="button"
-	onclick={showTooltip}
-	onmouseenter={showTooltip}
-	onmouseleave={hideTooltip}
-	class="sensor-glass flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
-	style:border-color={batteryLow ? 'rgb(226 103 47 / 0.5)' : undefined}
-	aria-label="Batteriestand {keller.batteryPercent}%"
->
-	{#if batteryLow}
-		<BatteryLow class="h-4 w-5 stroke-[1.75] text-orange-500" />
-	{:else}
-		<BatteryFull class="h-4 w-5 stroke-[1.75] text-cream-300/70" />
-	{/if}
-</button>
+					type="button"
+					onclick={showTooltip}
+					onmouseenter={showTooltip}
+					onmouseleave={hideTooltip}
+					class="sensor-glass flex h-7 cursor-pointer items-center justify-center rounded-full px-2.5 transition-transform [-webkit-tap-highlight-color:transparent] active:scale-95"
+					style:border-color={batteryLow ? 'rgb(226 103 47 / 0.5)' : undefined}
+					aria-label="Batteriestand {keller.batteryPercent}%"
+				>
+					{#if batteryLow}
+						<BatteryLow class="h-4 w-5 stroke-[1.75] text-orange-500" />
+					{:else}
+						<BatteryFull class="h-4 w-5 stroke-[1.75] text-cream-300/70" />
+					{/if}
+				</button>
 
 				{#if showBatteryTooltip}
 					<div
@@ -360,7 +365,8 @@
 	</section>
 </div>
 
-<!-- Bottom-Drawer mit der Taupunkt-Analyse (an <body> gehängt) -->
+<!-- Bottom-Drawer mit der Taupunkt-Analyse (an <body> gehängt).
+     Zugeklappt ist alles per visibility ausgeblendet: kein Backdrop-Blur, kein Schatten am Bildschirmrand. -->
 <div use:portal>
 	<!-- Hintergrund: abgedunkelt und leicht verwischt, Tippen schließt -->
 	<button
@@ -368,9 +374,9 @@
 		tabindex="-1"
 		aria-label="Schließen"
 		onclick={schliessen}
-		class="fixed inset-0 z-[60] bg-ink-950/75 backdrop-blur-sm transition-opacity duration-300 {offen
-			? 'opacity-100'
-			: 'pointer-events-none opacity-0'}"
+		class="fixed inset-0 z-[60] bg-ink-950/75 backdrop-blur-sm transition-[opacity,visibility] duration-300 {offen
+			? 'visible opacity-100'
+			: 'pointer-events-none invisible opacity-0'}"
 	></button>
 
 	<!-- Blatt: erhabene dunkle Fläche wie die übrigen Karten, Lichtkante oben -->
@@ -378,12 +384,11 @@
 		role="dialog"
 		aria-modal="true"
 		aria-label="Taupunkt-Analyse"
-		aria-hidden={!offen}
 		inert={!offen}
 		style:transform={offen ? `translateY(${dragY}px)` : 'translateY(100%)'}
-		class="drawer-blatt fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl {dragging
-			? ''
-			: 'transition-transform duration-300 ease-out'}"
+		class="drawer-blatt fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl {offen
+			? 'visible'
+			: 'invisible'} {dragging ? '' : 'transition-[transform,visibility] duration-300 ease-out'}"
 	>
 		<!-- Griff + Titel: hier wird gewischt -->
 		<div
@@ -482,47 +487,6 @@
 			linear-gradient(to bottom, transparent 0%, #000 45%, #000 75%, transparent 100%),
 			linear-gradient(to right, transparent 0%, #000 25%, #000 75%, transparent 100%);
 		mask-composite: intersect;
-	}
-
-	/* Glas-Box für Temperatur und Feuchtigkeit */
-	.sensor-glass {
-		background: rgba(0, 0, 0, 0.35);
-		border: 1px solid rgb(255 255 255 / 0.14);
-		-webkit-backdrop-filter: blur(18px) saturate(150%);
-		backdrop-filter: blur(18px) saturate(150%);
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.16),
-			0 8px 24px rgb(0 0 0 / 0.16);
-	}
-
-	.sensor-divider {
-		border-left: 1px solid rgb(255 255 255 / 0.12);
-	}
-
-	/* Bühne: weicher Farbverlauf hinter dem Glas-Element */
-	.buehne::before {
-		content: '';
-		position: absolute;
-		inset: -14px -10px;
-		z-index: -1;
-		border-radius: 9999px;
-		background:
-			radial-gradient(60% 140% at 15% 100%, rgb(226 103 47 / 0.6), transparent 70%),
-			radial-gradient(55% 140% at 50% 115%, rgb(214 62 62 / 0.5), transparent 70%),
-			radial-gradient(60% 140% at 85% 100%, rgb(42 157 184 / 0.6), transparent 70%);
-		filter: blur(14px);
-		pointer-events: none;
-	}
-
-	/* Glas: durchscheinende Fläche mit feiner heller Kante, verwischt, was dahinter liegt */
-	.glas {
-		background-image: linear-gradient(135deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 100%);
-		border: 1px solid rgba(100, 99, 99, 0.534);
-		-webkit-backdrop-filter: blur(14px) saturate(150%);
-		backdrop-filter: blur(14px) saturate(150%);
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.18),
-			0 8px 24px rgb(var(--shadow-rgb) / 0.35);
 	}
 
 	/* Drawer-Blatt: erhabene dunkle Fläche, Lichtkante oben, Schatten nach oben */
