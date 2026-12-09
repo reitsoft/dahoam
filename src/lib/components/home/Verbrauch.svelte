@@ -218,7 +218,7 @@
 				class="gauge-scheibe absolute inset-[24.5%] z-20 flex items-center justify-center rounded-full"
 			>
 				<div class="flex items-baseline gap-[0.2em]">
-					<span class="gauge-wert font-semibold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
+					<span class="gauge-wert font-bold text-cream-100 tabular-nums">{fmt(gesamtKwh)}</span>
 					<span class="gauge-einheit font-light text-cream-300">kWh</span>
 				</div>
 			</div>
@@ -311,7 +311,7 @@
 	}
 
 	.gauge-wert {
-		font-size: 11.5cqw;
+		font-size: 13cqw;
 		line-height: 1;
 		text-shadow:
 			0 2px 12px rgb(0 0 0 / 0.7),
@@ -319,7 +319,7 @@
 	}
 
 	.gauge-einheit {
-		font-size: 4.4cqw;
+		font-size: 6cqw;
 	}
 
 	/* Hintergrund-Lichthöfe wie in der Vorlage: links warmes Orange, rechts kühles Teal */
