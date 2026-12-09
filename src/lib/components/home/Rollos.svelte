@@ -62,12 +62,10 @@
 			<span class="text-sm font-light">Verbinde…</span>
 		</div>
 	{:else}
-		<!-- Eine gemeinsame Glas-Karte füllt die Höhe, jede Zeile bekommt gleich viel Platz -->
-		<div
-			class="rollos-glas flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl px-3 py-2"
-		>
+		<!-- Zeilen füllen die Höhe ohne Card-Rahmen oder Glas-Fläche -->
+		<div class="flex min-h-0 flex-1 flex-col justify-between gap-1 px-1">
 			{#each SHUTTER_LIST as shutter (shutter.id)}
-				<div class="flex min-h-0 flex-1 flex-col justify-center py-1">
+				<div class="flex min-h-0 flex-1 flex-col justify-center">
 					<ShutterRow {shutter} />
 				</div>
 			{/each}
@@ -138,17 +136,6 @@
 
 	.steuer:disabled {
 		opacity: 0.5;
-	}
-
-	/* Glas-Karte für die Zeilen */
-	.rollos-glas {
-		background-image: linear-gradient(135deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.02) 100%);
-		border: 1px solid rgb(255 255 255 / 0.14);
-		-webkit-backdrop-filter: blur(18px) saturate(150%);
-		backdrop-filter: blur(18px) saturate(150%);
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.16),
-			0 8px 24px rgb(var(--shadow-rgb) / 0.3);
 	}
 
 	/* Bühne: weicher Farbverlauf hinter dem Glas-Element */
