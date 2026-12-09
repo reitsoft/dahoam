@@ -1,5 +1,10 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/outfit'; /* pnpm add @fontsource-variable/outfit */
+/* @import '@fontsource-variable/outfit'; /* pnpm add @fontsource-variable/outfit */
+/* @import '@fontsource/barlow'; */
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
@@ -56,7 +61,7 @@
   --color-cream-300: #9a9ca6;
   --color-cream-500: #6b6d77;
 
-  --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
   --font-handwriting: 'Caveat', cursive, sans-serif;
 
   /* Kompatibilität: alte Namen zeigen auf das neue System */
@@ -81,7 +86,7 @@ body {
   overscroll-behavior: none; /* verhindert Pull-to-Refresh/Bounce-Scroll auf iOS */
   background-color: var(--color-ink-950);
   color: var(--color-cream-100);
-  font-family: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Barlow', ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
@@ -345,6 +350,33 @@ body {
    Schriften
    ========================================================================== */
 
+   /*
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 400;
+  src: url('/Barlow/Barlow-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 500;
+  src: url('/Barlow/Barlow-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 600;
+  src: url('/Barlow/Barlow-SemiBold.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 700;
+  src: url('/Barlow/Barlow-Bold.ttf') format('truetype');
+  font-display: swap;
+}
+*/
+
 @font-face {
   font-family: 'Caveat';
   font-weight: 400;
@@ -369,6 +401,7 @@ body {
   src: url('/Caveat/Caveat-Bold.ttf') format('truetype');
   font-display: swap;
 }
+
 
 @layer components {
 	/* Gemeinsame Basis für alles mit backdrop-filter */
