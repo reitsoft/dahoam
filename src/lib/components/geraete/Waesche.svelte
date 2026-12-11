@@ -104,13 +104,13 @@
 </script>
 
 <!-- Ohne Kartenrahmen, Überschrift und Pille wie bei Wärme/Verbrauch.
-     Füllt den zugeteilten Platz der Seite (flex-[3_1_0%] wie zuvor). -->
-<section class="relative flex min-h-0 flex-[3_1_0%] flex-col gap-3 px-1 py-2">
+     Kompakt: nimmt nur die eigene Höhe, die Seite zentriert die Komponente in ihrer Zeile. -->
+<section class="relative flex w-full flex-col gap-3 px-1 py-2">
 	<!-- Wellen-Hintergrund: läuft = bewegt, fertig = ruhiger Schimmer, sonst unsichtbar.
 	     Die Maske blendet alle Kanten weich in den Seitenhintergrund aus. -->
 	<div
 		aria-hidden="true"
-		class="wellen pointer-events-none absolute -inset-x-6 -inset-y-4 transition-opacity duration-1000 {laeuft
+		class="wellen pointer-events-none absolute -inset-x-6 -inset-y-10 transition-opacity duration-1000 {laeuft
 			? 'opacity-100'
 			: fertig
 				? 'opacity-30'
@@ -146,8 +146,8 @@
 	</div>
 
 	<!-- Bild + Status: nimmt den Restplatz, Bild skaliert mit -->
-	<div class="relative z-10 flex min-h-0 flex-1 items-center gap-4">
-		<div class="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
+	<div class="relative z-10 flex items-center gap-4">
+		<div class="relative flex h-20 w-20 shrink-0 items-center justify-center sm:h-24 sm:w-24">
 			<img
 				src={bild}
 				alt=""

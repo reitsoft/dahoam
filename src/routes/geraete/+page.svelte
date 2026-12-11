@@ -28,23 +28,33 @@
 <Viewport>
 	<AppHeader title="Geräte" />
 
-	<main class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-3">
-		<Geschirrspueler initial={data.geschirrspueler} />
-		<Waesche
-			id="waschmaschine"
-			name="Waschmaschine"
-			bild={waschmaschineBild}
-			initial={data.waesche.waschmaschine}
-			verbrauchMonat={data.verbrauch.waschmaschine?.monat ?? null}
-			verbrauchVormonat={data.verbrauch.waschmaschine?.vormonat ?? null}
-		/>
-		<Waesche
-			id="trockner"
-			name="Trockner"
-			bild={trocknerBild}
-			initial={data.waesche.trockner}
-			verbrauchMonat={data.verbrauch.trockner?.monat ?? null}
-			verbrauchVormonat={data.verbrauch.trockner?.vormonat ?? null}
-		/>
+	<!-- Drei gleich hohe Zeilen teilen sich den Platz. Die Komponenten sind kompakt und
+	     sitzen vertikal mittig in ihrer Zeile; der Abstand dazwischen entsteht automatisch. -->
+	<main class="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pb-3">
+		<div class="flex min-h-0 flex-1 items-center">
+			<Geschirrspueler initial={data.geschirrspueler} />
+		</div>
+
+		<div class="flex min-h-0 flex-1 items-center">
+			<Waesche
+				id="waschmaschine"
+				name="Waschmaschine"
+				bild={waschmaschineBild}
+				initial={data.waesche.waschmaschine}
+				verbrauchMonat={data.verbrauch.waschmaschine?.monat ?? null}
+				verbrauchVormonat={data.verbrauch.waschmaschine?.vormonat ?? null}
+			/>
+		</div>
+
+		<div class="flex min-h-0 flex-1 items-center">
+			<Waesche
+				id="trockner"
+				name="Trockner"
+				bild={trocknerBild}
+				initial={data.waesche.trockner}
+				verbrauchMonat={data.verbrauch.trockner?.monat ?? null}
+				verbrauchVormonat={data.verbrauch.trockner?.vormonat ?? null}
+			/>
+		</div>
 	</main>
 </Viewport>
