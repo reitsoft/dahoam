@@ -57,22 +57,23 @@
 	const MAX_PV_RGB = '248, 168, 92';
 
 	// Verlauf je Balkensegment: oben volle Deckkraft, unten 20 %.
-	// rgbFor liefert die Farbe je Balken, so kann der Max-Tag abweichen.
-	function verlauf(rgbFor: (index: number) => string) {
+	// Die Pixelpositionen kommen aus der Y-Skala und den Daten, nicht aus der Geometrie des
+	// Balken-Elements. Beim ersten Zeichnen (vor allem auf Mobilgeräten) steht die Balkenhöhe noch
+	// nicht fest, ein Verlauf mit Länge 0 wird dann gar nicht gezeichnet. Die Balken erschienen erst
+	// nach dem Antippen.
+	function verlauf(
+		rgbFor: (index: number) => string,
+		segment: (index: number) => { von: number; bis: number }
+	) {
 		return (context: ScriptableContext<'bar'>) => {
 			const rgb = rgbFor(context.dataIndex);
-			const { ctx, chartArea } = context.chart;
-			const bar = context.chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex] as
-				BarElement | undefined;
-			if (!chartArea || !bar) return `rgb(${rgb})`;
-			const { y, base } = bar.getProps(['y', 'base'], true);
-			if (
-				typeof y !== 'number' ||
-				typeof base !== 'number' ||
-				!Number.isFinite(y) ||
-				!Number.isFinite(base)
-			)
-				return `rgb(${rgb})`;
+			const einfarbig = `rgb(${rgb})`;
+			const { ctx, chartArea, scales } = context.chart;
+			if (!chartArea || !scales.y) return einfarbig;
+			const seg = segment(context.dataIndex);
+			const y = scales.y.getPixelForValue(seg.bis);
+			const base = scales.y.getPixelForValue(seg.von);
+			if (!Number.isFinite(y) || !Number.isFinite(base) || Math.abs(base - y) < 1) return einfarbig;
 			const gradient = ctx.createLinearGradient(0, y, 0, base);
 			gradient.addColorStop(0, `rgba(${rgb}, 1.0)`);
 			gradient.addColorStop(1, `rgba(${rgb}, 0.2)`);
@@ -89,7 +90,7 @@
 			{
 				label: 'Netzbezug',
 				data: netzPunkte,
-				backgroundColor: verlauf(netzFarbe),
+				backgroundColor: verlauf(netzFarbe, (i) => ({ von: 0, bis: netzPunkte[i] ?? 0 })),
 				hoverBackgroundColor: (ctx) => `rgb(${netzFarbe(ctx.dataIndex)})`,
 				borderSkipped: false,
 				// Liegt PV darüber, bleibt die Oberkante des Netz-Segments gerade
@@ -99,7 +100,10 @@
 			{
 				label: 'Eigenerzeugung',
 				data: pvPunkte,
-				backgroundColor: verlauf(pvFarbe),
+				backgroundColor: verlauf(pvFarbe, (i) => ({
+					von: netzPunkte[i] ?? 0,
+					bis: (netzPunkte[i] ?? 0) + (pvPunkte[i] ?? 0)
+				})),
 				hoverBackgroundColor: (ctx) => `rgb(${pvFarbe(ctx.dataIndex)})`,
 				borderSkipped: false,
 				borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
@@ -140,10 +144,10 @@
 					font: { size: 10 },
 					maxRotation: 0,
 					autoSkip: false,
-					// Nur jeden 5. Tag beschriften (5, 10, 15, ...), der Tooltip nutzt weiter die vollen Labels
+					// Den 1. und jeden 5. Tag beschriften (1, 5, 10, 15, ...), der Tooltip nutzt weiter die vollen Labels
 					callback: (_wert, index) => {
 						const tag = verbrauchProTag[index]?.tag;
-						return tag !== undefined && tag % 5 === 0 ? String(tag) : '';
+						return tag !== undefined && (tag === 1 || tag % 5 === 0) ? String(tag) : '';
 					}
 				}
 			},

@@ -48,21 +48,18 @@
 		return aktiv.length === 0 ? 0 : verbrauchGesamt / aktiv.length;
 	});
 
-	// Verlauf je Balken: oben volle Deckkraft, unten 20 %
+	// Verlauf je Balken: oben volle Deckkraft, unten 20 %.
+	// Die Pixelpositionen kommen aus der Y-Skala und den Daten, nicht aus der Geometrie des
+	// Balken-Elements. Beim ersten Zeichnen (vor allem auf Mobilgeräten) steht die Balkenhöhe noch
+	// nicht fest, ein Verlauf mit Länge 0 wird dann gar nicht gezeichnet. Die Balken erschienen erst
+	// nach dem Antippen.
 	function verlauf(context: ScriptableContext<'bar'>) {
-		const { ctx, chartArea } = context.chart;
-		const bar = context.chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex] as
-			| BarElement
-			| undefined;
-		if (!chartArea || !bar) return `rgb(${TEAL_RGB})`;
-		const { y, base } = bar.getProps(['y', 'base'], true);
-		if (
-			typeof y !== 'number' ||
-			typeof base !== 'number' ||
-			!Number.isFinite(y) ||
-			!Number.isFinite(base)
-		)
-			return `rgb(${TEAL_RGB})`;
+		const einfarbig = `rgb(${TEAL_RGB})`;
+		const { ctx, chartArea, scales } = context.chart;
+		if (!chartArea || !scales.y) return einfarbig;
+		const y = scales.y.getPixelForValue(data[context.dataIndex] ?? 0);
+		const base = scales.y.getPixelForValue(0);
+		if (!Number.isFinite(y) || !Number.isFinite(base) || Math.abs(base - y) < 1) return einfarbig;
 		const gradient = ctx.createLinearGradient(0, y, 0, base);
 		gradient.addColorStop(0, `rgba(${TEAL_RGB}, 1.0)`);
 		gradient.addColorStop(1, `rgba(${TEAL_RGB}, 0.2)`);
