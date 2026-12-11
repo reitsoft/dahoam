@@ -30,7 +30,7 @@
 
 	<!-- Drei gleich hohe Zeilen teilen sich den Platz. Die Komponenten sind kompakt und
 	     sitzen vertikal mittig in ihrer Zeile; der Abstand dazwischen entsteht automatisch. -->
-	<main class="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pb-3">
+	<main class="flex min-h-0 flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-4 pb-3">
 		<div class="flex min-h-0 flex-1 items-center">
 			<Geschirrspueler initial={data.geschirrspueler} />
 		</div>
