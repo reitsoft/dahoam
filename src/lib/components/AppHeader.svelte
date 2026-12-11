@@ -134,35 +134,47 @@
 		if (mqttVerbunden === null) {
 			return {
 				titel: 'Status wird geprüft',
+				badge: 'Prüfung',
 				text: 'Die erste Abfrage läuft noch.',
-				klasse: 'text-cream-300/70',
+				iconFarbe: 'text-cream-300',
+				badgeKlasse: 'bg-ink-800 text-cream-300',
+				ringKlasse: '',
 				icon: CircleHelp
 			};
 		}
 		if (!serverErreichbar) {
 			return {
 				titel: 'Server nicht erreichbar',
+				badge: 'Offline',
 				text: 'Die Statusabfrage schlägt fehl. Damit besteht auch keine nutzbare MQTT-Verbindung.',
-				klasse: 'text-orange-500',
+				iconFarbe: 'text-orange-500',
+				badgeKlasse: 'bg-orange-500/15 text-orange-500',
+				ringKlasse: 'ring-1 ring-orange-500/35',
 				icon: TriangleAlert
 			};
 		}
 		if (mqttVerbunden) {
 			return {
 				titel: 'Verbunden',
+				badge: 'Aktiv',
 				text: status?.host
 					? `Die Verbindung zum Broker ${status.host} steht.`
 					: 'Die Verbindung zum Broker steht.',
-				klasse: 'text-teal-500',
+				iconFarbe: 'text-teal-500',
+				badgeKlasse: 'bg-teal-500/15 text-teal-500',
+				ringKlasse: 'ring-1 ring-teal-500/30',
 				icon: CircleCheck
 			};
 		}
 		return {
 			titel: 'Nicht verbunden',
+			badge: 'Getrennt',
 			text: status?.lastError
 				? `Letzter Fehler (${vor(status.lastError.ageS)}): ${status.lastError.message}`
 				: 'Der Server hat aktuell keine Verbindung zum Broker.',
-			klasse: 'text-orange-500',
+			iconFarbe: 'text-orange-500',
+			badgeKlasse: 'bg-orange-500/15 text-orange-500',
+			ringKlasse: 'ring-1 ring-orange-500/35',
 			icon: TriangleAlert
 		};
 	});
@@ -172,6 +184,7 @@
 		wert: string;
 		hinweis?: string;
 		warn?: boolean;
+		akzent?: boolean;
 	}
 
 	interface Gruppe {
@@ -209,14 +222,16 @@
 						status?.roundtripMs === null && mqttVerbunden
 							? 'Keine Antwort vom Broker'
 							: 'Client → Broker → Client',
-					warn: status?.roundtripMs === null && mqttVerbunden === true
+					warn: status?.roundtripMs === null && mqttVerbunden === true,
+					akzent: status?.roundtripMs != null && mqttVerbunden === true
 				},
 				{
 					label: 'Keepalive-Ping',
 					wert: ms(status?.keepalive.pingMs),
-					hinweis: status?.keepalive.pingAgeS != null
-						? `${vor(status.keepalive.pingAgeS)}, alle ${dauer(status.keepalive.intervalS)}`
-						: 'noch kein Ping gemessen'
+					hinweis:
+						status?.keepalive.pingAgeS != null
+							? `${vor(status.keepalive.pingAgeS)}, alle ${dauer(status.keepalive.intervalS)}`
+							: 'noch kein Ping gemessen'
 				}
 			]
 		},
@@ -300,33 +315,60 @@
 </header>
 
 <BottomDrawer bind:open={offen} title="MQTT" label="MQTT-Status">
-	<!-- Übersicht -->
-	<div class="tile-paper flex items-start gap-3 border border-ink-800 px-3 py-3 {uebersicht.klasse}">
-		<uebersicht.icon class="mt-0.5 h-5 w-5 shrink-0 stroke-2" />
-		<div class="min-w-0">
-			<div class="text-sm font-bold">{uebersicht.titel}</div>
-			<p class="mt-0.5 text-xs leading-snug break-words text-cream-300/75">{uebersicht.text}</p>
+	<!-- Übersicht als Status-Hero -->
+	<div
+		class="tile-paper flex items-start justify-between gap-3 px-3.5 py-3 {uebersicht.ringKlasse}"
+	>
+		<div class="flex min-w-0 items-start gap-3">
+			<div
+				class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900/90 {uebersicht.iconFarbe} {mqttVerbunden
+					? 'glow-accent'
+					: ''}"
+			>
+				<uebersicht.icon class="h-4 w-4 stroke-[2.25]" />
+			</div>
+			<div class="min-w-0">
+				<div class="flex items-center gap-2">
+					<span class="text-sm font-semibold text-cream-100">{uebersicht.titel}</span>
+					<span
+						class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase {uebersicht.badgeKlasse}"
+					>
+						{uebersicht.badge}
+					</span>
+				</div>
+				<p class="mt-1 text-xs leading-relaxed break-words text-cream-300">
+					{uebersicht.text}
+				</p>
+			</div>
 		</div>
 	</div>
 
 	{#each gruppen as gruppe (gruppe.titel)}
-		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
-				{gruppe.titel}
-			</h3>
+		<section class="flex flex-col gap-2">
+			<div class="flex items-center justify-between px-0.5">
+				<h3 class="text-[11px] font-semibold tracking-wider text-cream-500 uppercase">
+					{gruppe.titel}
+				</h3>
+			</div>
 			<dl class="grid gap-2 {gruppe.spalten}">
-				{#each gruppe.werte as { label, wert, hinweis, warn } (label)}
-					<div class="tile-paper min-w-0 px-3 py-2">
-						<dt class="text-xs text-cream-300/70">{label}</dt>
+				{#each gruppe.werte as { label, wert, hinweis, warn, akzent } (label)}
+					<div
+						class="tile-paper flex min-w-0 flex-col justify-between px-3 py-2.5 {warn
+							? 'ring-1 ring-orange-500/35'
+							: ''}"
+					>
+						<dt class="truncate text-[11px] font-medium text-cream-300">{label}</dt>
 						<dd
-							class="truncate text-lg font-bold tabular-nums {warn
+							class="mt-1 truncate text-lg leading-tight font-semibold tracking-tight tabular-nums {warn
 								? 'text-orange-500'
-								: 'text-cream-100'}"
+								: akzent
+									? 'text-teal-500'
+									: 'text-cream-100'}"
 						>
 							{wert}
 						</dd>
 						{#if hinweis}
-							<div class="mt-0.5 truncate text-[10px] leading-snug text-cream-300/55">
+							<div class="mt-1 truncate text-[11px] leading-tight text-cream-500">
 								{hinweis}
 							</div>
 						{/if}
@@ -337,19 +379,28 @@
 	{/each}
 
 	{#if status?.topTopics?.length}
-		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
-				Aktivste Topics
-			</h3>
+		<section class="flex flex-col gap-2">
+			<div class="flex items-center justify-between px-0.5">
+				<h3 class="text-[11px] font-semibold tracking-wider text-cream-500 uppercase">
+					Aktivste Topics
+				</h3>
+				<span class="text-[11px] text-cream-500 tabular-nums">
+					{status.topTopics.length} Einträge
+				</span>
+			</div>
 			<ul class="flex flex-col gap-1.5">
 				{#each status.topTopics as t (t.topic)}
-					<li class="tile-paper flex items-center justify-between gap-3 px-3 py-2">
-						<span class="min-w-0 truncate font-mono text-xs text-cream-100/85" title={t.topic}>
+					<li class="tile-paper flex items-center justify-between gap-3 px-3 py-2.5">
+						<span
+							class="min-w-0 truncate rounded bg-ink-900/80 px-1.5 py-0.5 font-mono text-[11px] text-cream-100"
+							title={t.topic}
+						>
 							{t.topic}
 						</span>
-						<span class="shrink-0 text-right text-xs text-cream-300/65 tabular-nums">
-							<span class="font-bold text-cream-100">{zahl(t.count)}</span>
-							· {vor(t.lastAgeS)}
+						<span class="shrink-0 text-right text-xs text-cream-500 tabular-nums">
+							<span class="font-semibold text-cream-100">{zahl(t.count)}</span>
+							<span class="mx-1 text-ink-600">•</span>
+							<span class="text-cream-300">{vor(t.lastAgeS)}</span>
 						</span>
 					</li>
 				{/each}
@@ -358,13 +409,20 @@
 	{/if}
 
 	{#if status?.subscriptionList?.length}
-		<section>
-			<h3 class="mb-2 text-[10px] font-bold tracking-wide text-cream-300/60 uppercase">
-				Abonnements
-			</h3>
+		<section class="flex flex-col gap-2">
+			<div class="flex items-center justify-between px-0.5">
+				<h3 class="text-[11px] font-semibold tracking-wider text-cream-500 uppercase">
+					Abonnements
+				</h3>
+				<span class="text-[11px] text-cream-500 tabular-nums">
+					{status.subscriptionList.length}
+				</span>
+			</div>
 			<div class="flex flex-wrap gap-1.5">
 				{#each status.subscriptionList as s (s)}
-					<span class="tile-paper px-2.5 py-1 font-mono text-[11px] text-cream-300/80">
+					<span
+						class="tile-paper rounded-lg px-2.5 py-1 font-mono text-[11px] text-cream-300"
+					>
 						{s}
 					</span>
 				{/each}

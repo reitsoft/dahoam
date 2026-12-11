@@ -96,7 +96,7 @@
 		tabindex="-1"
 		aria-label="Schließen"
 		onclick={schliessen}
-		class="fixed inset-0 z-[60] bg-ink-950/75 transition-opacity duration-300 {open
+		class="fixed inset-0 z-[60] bg-ink-950/80 backdrop-blur-[2px] transition-opacity duration-300 {open
 			? 'opacity-100'
 			: 'pointer-events-none opacity-0'}"
 	></button>
@@ -110,30 +110,42 @@
 		inert={!open}
 		tabindex="-1"
 		style:transform={open ? `translateY(${dragY}px)` : 'translateY(100%)'}
-		class="card-paper fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-ink-800 {dragging
+		class="drawer-surface fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-[1.25rem] {dragging
 			? ''
 			: 'transition-transform duration-300 ease-out'}"
 	>
 		<!-- Griff + Titel: hier wird gewischt -->
 		<div
 			role="presentation"
-			class="shrink-0 cursor-grab touch-none px-4 pt-3 pb-2 select-none active:cursor-grabbing"
+			class="shrink-0 cursor-grab touch-none px-4 pt-3 pb-2.5 select-none active:cursor-grabbing"
 			onpointerdown={dragStart}
 			onpointermove={dragMove}
 			onpointerup={dragEnde}
 			onpointercancel={dragEnde}
 		>
-			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-700"></div>
-			<div class="flex items-center justify-between">
-				<span class="text-xs font-bold tracking-wide text-cream-100/50 uppercase">{title}</span>
+			<div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-600/80"></div>
+			<div class="flex items-center justify-between border-b border-ink-700/70 pb-2.5">
+				<span class="text-xs font-semibold tracking-wider text-cream-300 uppercase">{title}</span>
 			</div>
 		</div>
 
 		<!-- Inhalt (scrollbar, falls zu hoch) -->
 		<div
-			class="flex flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+			class="no-scrollbar flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
 		>
 			{@render children?.()}
 		</div>
 	</div>
 </div>
+
+<style>
+	/* Erhabene Dialogfläche im Soft-Dark-Stil mit oberer Lichtkante und Schatten nach oben */
+	.drawer-surface {
+		background-color: var(--color-ink-800);
+		background-image: var(--raised-gradient);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.08),
+			inset 0 0 0 1px rgb(255 255 255 / 0.04),
+			0 -8px 28px rgb(var(--shadow-rgb) / 0.55);
+	}
+</style>
