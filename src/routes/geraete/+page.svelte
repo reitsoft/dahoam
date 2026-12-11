@@ -4,8 +4,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import Viewport from '$lib/components/Viewport.svelte';
 	import AppHeader from '$lib/components/AppHeader.svelte';
-	import CardGeschirrspueler from '$lib/components/geraete/CardGeschirrspueler.svelte';
-	import CardWaesche from '$lib/components/geraete/CardWaesche.svelte';
+	import Geschirrspueler from '$lib/components/geraete/Geschirrspueler.svelte';
+	import Waesche from '$lib/components/geraete/Waesche.svelte';
 	import waschmaschineBild from '$lib/assets/waschmaschine.svg';
 	import trocknerBild from '$lib/assets/trockner.svg';
 
@@ -29,8 +29,8 @@
 	<AppHeader title="Geräte" />
 
 	<main class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-3">
-		<CardGeschirrspueler initial={data.geschirrspueler} />
-		<CardWaesche
+		<Geschirrspueler initial={data.geschirrspueler} />
+		<Waesche
 			id="waschmaschine"
 			name="Waschmaschine"
 			bild={waschmaschineBild}
@@ -38,7 +38,7 @@
 			verbrauchMonat={data.verbrauch.waschmaschine?.monat ?? null}
 			verbrauchVormonat={data.verbrauch.waschmaschine?.vormonat ?? null}
 		/>
-		<CardWaesche
+		<Waesche
 			id="trockner"
 			name="Trockner"
 			bild={trocknerBild}

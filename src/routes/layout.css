@@ -33,6 +33,13 @@
 
   /* Kompatibilität: Papierkorn entfällt */
   --paper-grain: none;
+
+    /* Wellen-Farben für laufende Geräte (RGB-Tripel, damit Alpha frei wählbar ist) */
+  --welle-teal: 42 157 184;    /* = teal-500 */
+  --welle-cyan: 110 225 245;   /* heller Akzent */
+  --welle-blue: 64 120 168;    /* aufgehellt aus ink-blue, sonst zu dunkel */
+  --welle-orange: 226 103 47;  /* = orange-500 */
+  --welle-amber: 248 168 92;   /* warmer Lichtakzent */
 }
 
 @theme {
