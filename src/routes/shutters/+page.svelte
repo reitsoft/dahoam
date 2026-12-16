@@ -34,8 +34,8 @@
 		try {
 			await Promise.all(SHUTTER_LIST.map((s) => shutterStore.sendCommand(s.id, pos)));
 		} finally {
-			isOpeningAll = false;
-			isClosingAll = false;
+			if (busyFlag === 'open') isOpeningAll = false;
+			else isClosingAll = false;
 		}
 	}
 
