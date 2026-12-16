@@ -28,11 +28,15 @@
 <Viewport>
 	<AppHeader title="Geräte" />
 
-	<!-- Drei gleich hohe Zeilen teilen sich den Platz. Die Komponenten sind kompakt und
-	     sitzen vertikal mittig in ihrer Zeile; der Abstand dazwischen entsteht automatisch. -->
-	<main
-		class="seite relative isolate flex min-h-0 flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-4 pb-3"
-	>
+	<div class="seite relative isolate flex min-h-0 flex-1 flex-col overflow-hidden">
+		<!-- Hintergrund: Maske sitzt auf der statischen Hülle, nur .hg-licht bewegt sich -->
+		<div class="hg" aria-hidden="true">
+			<div class="hg-licht"></div>
+		</div>
+
+		<main
+			class="relative flex min-h-0 flex-1 flex-col divide-y divide-ink-800 overflow-hidden px-4 pb-3"
+		>
 		<div class="flex min-h-0 flex-1 items-center">
 			<Geschirrspueler initial={data.geschirrspueler} />
 		</div>
@@ -58,26 +62,21 @@
 				verbrauchVormonat={data.verbrauch.trockner?.vormonat ?? null}
 			/>
 		</div>
-	</main>
+		</main>
+	</div>
 </Viewport>
 
 <style>
-	/* Seitenhintergrund als Pseudo-Elemente von <main>: so zählt divide-y sie nicht als Kind
-	   und sie belegen keine Grid-Zeile. Oben und unten weich ausgeblendet, damit weder an der
-	   Kopfzeile noch an der Navigation eine Kante entsteht. */
-	.seite::before,
-	.seite::after {
-		content: '';
+	/* Statische Hülle: trägt Maske und Farbfelder, bewegt sich nie */
+	.hg {
 		position: absolute;
+		inset: 0;
 		z-index: -1;
+		overflow: hidden;
 		pointer-events: none;
+		contain: strict;
 		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
 		mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
-	}
-
-	/* Feste Farbfelder */
-	.seite::before {
-		inset: 0;
 		background:
 			radial-gradient(75% 24% at 10% 6%, rgb(var(--welle-orange) / 0.18), transparent 72%),
 			radial-gradient(65% 26% at 96% 42%, rgb(var(--welle-teal) / 0.18), transparent 72%),
@@ -85,8 +84,9 @@
 			radial-gradient(55% 20% at 92% 88%, rgb(var(--welle-teal) / 0.12), transparent 72%);
 	}
 
-	/* Zusätzliche, sehr langsam wandernde Lichter: damit die Fläche lebt, ohne abzulenken */
-	.seite::after {
+	/* Wandernde Lichter: nur transform, keine Maske, keine Filter */
+	.hg-licht {
+		position: absolute;
 		inset: -10% -25%;
 		background:
 			radial-gradient(34% 14% at 58% 28%, rgb(var(--welle-cyan) / 0.09), transparent 72%),
@@ -96,17 +96,11 @@
 	}
 
 	@keyframes hg-drift {
-		from {
-			transform: translate3d(-8%, -3%, 0);
-		}
-		to {
-			transform: translate3d(8%, 3%, 0);
-		}
+		from { transform: translate3d(-8%, -3%, 0); }
+		to   { transform: translate3d(8%, 3%, 0); }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.seite::after {
-			animation: none;
-		}
+		.hg-licht { animation: none; }
 	}
 </style>

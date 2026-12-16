@@ -1,3 +1,4 @@
+<!-- src/lib/components/school/CardStundenplan.svelte -->
 <script lang="ts">
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -29,51 +30,47 @@
 		{ key: 'woche', label: 'Woche', icon: CalendarRange },
 		{ key: 'ferien', label: 'Ferien', icon: TreePalm }
 	];
+
+	const titel = $derived(
+		ansicht === 'tag' ? heutigesLabel : ansicht === 'woche' ? 'Woche' : 'Ferien'
+	);
 </script>
 
-<div class="card-paper flex min-h-0 flex-1 flex-col overflow-hidden border border-ink-800">
-	<!-- Header -->
-	<div class="flex shrink-0 items-center justify-between px-5 pt-5 pb-2.5">
-		<div class="flex items-center gap-2">
-			{#if ansicht === 'tag'}
-				<BookOpen class="h-3.5 w-3.5 text-cream-300/70" />
-				<span class="text-base font-semibold text-cream-100/85">{heutigesLabel}</span>
-			{:else if ansicht === 'woche'}
-				<CalendarRange class="h-3.5 w-3.5 text-cream-300/70" />
-				<span class="text-base font-semibold text-cream-100/85">Woche</span>
-			{:else}
-				<TreePalm class="h-3.5 w-3.5 text-cream-300/70" />
-				<span class="text-base font-semibold text-cream-100/85">Ferien</span>
-			{/if}
-		</div>
+<section class="flex min-h-0 flex-col px-1 py-2">
+	<!-- Kopfzeile -->
+	<div class="flex shrink-0 items-center justify-between pb-2">
+		<h2 class="text-xs font-light tracking-[0.22em] text-cream-300 uppercase">
+			Stundenplan · {titel}
+		</h2>
 
-		<!-- Umschalter: zyklisch durch alle drei Ansichten -->
-		<div class="tile-paper flex items-center gap-1 rounded-full border border-ink-800 p-1">
-			{#each ANSICHTEN as a}
+		<div class="pille flex items-center gap-0.5 rounded-full p-0.5">
+			{#each ANSICHTEN as a (a.key)}
 				<button
 					type="button"
 					onclick={() => (ansicht = a.key)}
 					aria-label={a.label}
-					class="flex items-center justify-center rounded-full p-1.5 transition-colors {ansicht === a.key
+					aria-pressed={ansicht === a.key}
+					class="flex h-6 w-8 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors [-webkit-tap-highlight-color:transparent] {ansicht ===
+					a.key
 						? 'bg-teal-700/35 text-teal-500'
-						: 'text-cream-300/60 hover:text-cream-100'}"
+						: 'text-cream-300/60'}"
 				>
-					<a.icon class="h-5 w-5" />
+					<a.icon class="h-4 w-4 stroke-2" />
 				</button>
 			{/each}
 		</div>
 	</div>
 
 	<!-- Inhalt -->
-	<div class="flex flex-1 flex-col overflow-y-auto px-3 pb-3">
+	<div class="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
 		{#if ansicht === 'tag'}
 			{#if heute}
-				<div class="flex flex-1 flex-col justify-around gap-1">
-					{#each STUNDENPLAN[heute] as stunde}
+				<div class="flex flex-col gap-1">
+					{#each STUNDENPLAN[heute] as stunde (stunde.nummer)}
 						{@const aktiv = istAktuelleStunde(stunde.von, stunde.bis)}
 						<div
-							class="flex shrink-0 items-center gap-3 rounded-2xl px-3 py-1 {aktiv
-								? 'border border-teal-700 bg-teal-700/15'
+							class="flex shrink-0 items-center gap-3 rounded-2xl px-2 py-1 {aktiv
+								? 'bg-teal-700/15 shadow-[inset_0_0_0_1px_rgb(30_117_137)]'
 								: ''}"
 						>
 							<div
@@ -83,14 +80,14 @@
 							>
 								{stunde.nummer}
 							</div>
-							<div class="flex w-12 shrink-0 flex-col">
+							<div class="flex w-12 shrink-0 flex-col tabular-nums">
 								<span class="text-xs font-semibold text-cream-100">{stunde.von}</span>
 								<span class="text-[10px] text-cream-300/60">{stunde.bis}</span>
 							</div>
-							<div class="flex flex-1 flex-col">
-								<span class="text-sm font-semibold text-cream-100">{stunde.fach}</span>
+							<div class="flex min-w-0 flex-1 flex-col">
+								<span class="truncate text-sm font-semibold text-cream-100">{stunde.fach}</span>
 								{#if stunde.raum || stunde.lehrer}
-									<span class="text-[12px] text-cream-300/65">
+									<span class="truncate text-[12px] text-cream-300/65">
 										{stunde.raum}{stunde.raum && stunde.lehrer ? ' · ' : ''}{stunde.lehrer}
 									</span>
 								{/if}
@@ -102,29 +99,28 @@
 					{/each}
 				</div>
 			{:else}
-				<div class="flex flex-1 items-center justify-center text-center text-sm text-cream-300/60">
-					Heute kein Unterricht 🎉
-				</div>
+				<div class="py-6 text-center text-sm text-cream-300/60">Heute kein Unterricht 🎉</div>
 			{/if}
 		{:else if ansicht === 'woche'}
-			<!-- Wochenübersicht: kompakte Tabelle -->
 			<div class="flex flex-col gap-3">
-				{#each WOCHENTAGE as tag}
+				{#each WOCHENTAGE as tag (tag.key)}
 					<div>
 						<div
-							class="mb-1.5 px-1 text-xs font-bold {tag.key === heute
+							class="mb-1 px-1 text-[11px] font-light tracking-[0.18em] uppercase {tag.key === heute
 								? 'text-teal-500'
 								: 'text-cream-300/70'}"
 						>
 							{tag.label}
 						</div>
-						<div class="flex flex-col gap-1">
-							{#each STUNDENPLAN[tag.key] as stunde}
-								<div class="tile-paper flex items-center gap-2 px-2.5 py-1.5">
+						<div class="flex flex-col divide-y divide-ink-800/70">
+							{#each STUNDENPLAN[tag.key] as stunde (stunde.nummer)}
+								<div class="flex items-center gap-2 px-1 py-1.5">
 									<span class="w-4 shrink-0 text-[10px] font-bold text-cream-300/55">
 										{stunde.nummer}
 									</span>
-									<span class="w-9 shrink-0 text-[10px] text-cream-300/60">{stunde.von}</span>
+									<span class="w-9 shrink-0 text-[10px] text-cream-300/60 tabular-nums">
+										{stunde.von}
+									</span>
 									<span class="flex-1 truncate text-xs text-cream-100">{stunde.fach}</span>
 									{#if stunde.raum}
 										<span class="shrink-0 text-[10px] text-cream-300/60">{stunde.raum}</span>
@@ -136,24 +132,35 @@
 				{/each}
 			</div>
 		{:else}
-			<!-- Ferienübersicht: fixe Daten -->
-			<div class="flex flex-col gap-1.5">
-				{#each FERIEN as f}
-					<div class="tile-paper flex items-center gap-3 px-3 py-2">
+			<div class="flex flex-col divide-y divide-ink-800/70">
+				{#each FERIEN as f (f.name)}
+					<div class="flex items-center gap-3 px-1 py-2">
 						<span class="w-28 shrink-0 text-xs font-semibold text-cream-100">{f.name}</span>
 						<span class="flex-1 text-right text-xs text-cream-300/75">{f.zeitraum}</span>
 					</div>
 				{/each}
+			</div>
 
-				<div class="tile-paper mt-1 px-3 py-2.5">
-					<p class="text-center text-[12px] leading-snug text-cream-300/75">
-						{BEWEGLICHE_TAGE_HINWEIS}
-					</p>
-					<p class="mt-1 text-center text-[11px] font-semibold text-cream-100/85">
-						{BEWEGLICHE_TAGE.join(', ')}
-					</p>
-				</div>
+			<div class="px-1 pt-3">
+				<p class="text-center text-[12px] leading-snug text-cream-300/75">
+					{BEWEGLICHE_TAGE_HINWEIS}
+				</p>
+				<p class="mt-1 text-center text-[11px] font-semibold text-cream-100/85">
+					{BEWEGLICHE_TAGE.join(', ')}
+				</p>
 			</div>
 		{/if}
 	</div>
-</div>
+</section>
+
+<style>
+	/* Pille wie bei den Geräten */
+	.pille {
+		background-image: linear-gradient(145deg, #2d2e34 0%, #212227 100%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.08),
+			inset 0 0 0 1px rgb(255 255 255 / 0.03),
+			0 2px 4px rgb(var(--shadow-rgb) / 0.5),
+			0 6px 12px rgb(var(--shadow-rgb) / 0.4);
+	}
+</style>

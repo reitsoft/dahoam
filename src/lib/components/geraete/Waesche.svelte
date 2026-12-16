@@ -108,15 +108,16 @@
 <section class="relative flex w-full flex-col gap-3 px-1 py-2">
 	<!-- Wellen-Hintergrund: läuft = bewegt, fertig = ruhiger Schimmer, sonst unsichtbar.
 	     Die Maske blendet alle Kanten weich in den Seitenhintergrund aus. -->
-	<div
-		aria-hidden="true"
-		class="wellen pointer-events-none absolute -inset-x-6 -inset-y-10 transition-opacity duration-1000 {laeuft
-			? 'opacity-100'
-			: fertig
-				? 'opacity-30'
-				: 'opacity-0'}"
-		class:ruhig={!laeuft}
-	>
+		<div
+	aria-hidden="true"
+	class="wellen pointer-events-none absolute -inset-x-6 -inset-y-10 transition-opacity duration-1000 {laeuft
+		? 'opacity-100'
+		: fertig
+			? 'opacity-30'
+			: 'opacity-0'}"
+	class:ruhig={!laeuft}
+	class:aus={!laeuft && !fertig}
+>
 		<div class="welle welle-fluss"></div>
 		<div class="welle welle-a"></div>
 		<div class="welle welle-b"></div>
@@ -217,11 +218,21 @@
 </section>
 
 <style>
-	/* Weiche Ränder: der Schimmer läuft in alle Richtungen in den Hintergrund aus */
+	/* Ein Blur und eine Maske pro Karte statt Blur an jeder Ebene */
 	.wellen {
 		overflow: hidden;
+		contain: paint;
+		filter: blur(16px);
 		-webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 25%, transparent 100%);
 		mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 25%, transparent 100%);
+	}
+
+	/* Bereit: nach dem Ausblenden komplett aus dem Rendering nehmen */
+	.wellen.aus {
+		visibility: hidden;
+		transition:
+			opacity 1s,
+			visibility 0s linear 1s;
 	}
 
 	.welle {
@@ -230,24 +241,25 @@
 		bottom: 0;
 		left: -50%;
 		width: 200%;
-		filter: blur(22px);
 		will-change: transform;
 	}
 
-	/* Durchlaufendes Farbband: Teal → Blau → Orange → Amber → Teal.
-	   Start und Ende sind gleich, daher läuft die Schleife nahtlos. */
+	/* Farbband: zwei identische Kacheln, verschoben wird per translate (GPU).
+	   Start und Ende der Kachel sind gleich, daher läuft die Schleife nahtlos.
+	   translate und transform sind getrennte Eigenschaften und stören sich nicht. */
 	.welle-fluss {
 		left: 0;
-		width: 100%;
+		width: 200%;
 		background-image: linear-gradient(
 			90deg,
-			rgb(var(--welle-teal) / 0.34) 0%,
-			rgb(var(--welle-blue) / 0.36) 25%,
-			rgb(var(--welle-orange) / 0.36) 50%,
-			rgb(var(--welle-amber) / 0.22) 70%,
-			rgb(var(--welle-teal) / 0.34) 100%
+			rgb(var(--welle-teal) / 0.4) 0%,
+			rgb(var(--welle-blue) / 0.42) 25%,
+			rgb(var(--welle-orange) / 0.42) 50%,
+			rgb(var(--welle-amber) / 0.26) 70%,
+			rgb(var(--welle-teal) / 0.4) 100%
 		);
-		background-size: 200% 100%;
+		background-size: 50% 100%;
+		background-repeat: repeat-x;
 		-webkit-mask-image: linear-gradient(
 			to bottom,
 			transparent 8%,
@@ -257,71 +269,68 @@
 		);
 		mask-image: linear-gradient(to bottom, transparent 8%, #000 38%, #000 62%, transparent 92%);
 		animation:
-			welle-fliessen 14s linear infinite,
-			welle-wogen 7s ease-in-out infinite alternate;
+			welle-fliessen 6s linear infinite,
+			welle-wogen 3.5s ease-in-out infinite alternate;
 	}
 
-	/* Teal links, Orange rechts: wie bei Verbrauch */
 	.welle-a {
 		background:
-			radial-gradient(38% 70% at 28% 55%, rgb(var(--welle-teal) / 0.32), transparent 72%),
-			radial-gradient(30% 55% at 76% 45%, rgb(var(--welle-orange) / 0.26), transparent 72%);
-		animation: welle-drift 11s ease-in-out infinite alternate;
+			radial-gradient(38% 70% at 28% 55%, rgb(var(--welle-teal) / 0.34), transparent 72%),
+			radial-gradient(30% 55% at 76% 45%, rgb(var(--welle-orange) / 0.28), transparent 72%);
+		animation: welle-drift 5s ease-in-out infinite alternate;
 	}
 
-	/* Gegenläufig, kühle und warme Lichter */
 	.welle-b {
 		background:
-			radial-gradient(34% 60% at 40% 50%, rgb(var(--welle-cyan) / 0.16), transparent 72%),
-			radial-gradient(28% 50% at 82% 60%, rgb(var(--welle-amber) / 0.16), transparent 72%),
-			radial-gradient(26% 50% at 12% 45%, rgb(var(--welle-blue) / 0.22), transparent 72%);
-		animation: welle-drift-rueck 15s ease-in-out infinite alternate;
+			radial-gradient(34% 60% at 40% 50%, rgb(var(--welle-cyan) / 0.18), transparent 72%),
+			radial-gradient(28% 50% at 82% 60%, rgb(var(--welle-amber) / 0.18), transparent 72%),
+			radial-gradient(26% 50% at 12% 45%, rgb(var(--welle-blue) / 0.24), transparent 72%);
+		animation: welle-drift-rueck 6.5s ease-in-out infinite alternate;
 	}
 
-	/* Pulsieren in der Mitte */
 	.welle-puls {
 		left: -10%;
 		width: 120%;
 		background:
-			radial-gradient(34% 50% at 42% 50%, rgb(var(--welle-teal) / 0.26), transparent 75%),
-			radial-gradient(30% 46% at 62% 52%, rgb(var(--welle-orange) / 0.2), transparent 75%);
-		animation: welle-atmen 5s ease-in-out infinite;
+			radial-gradient(34% 50% at 42% 50%, rgb(var(--welle-teal) / 0.28), transparent 75%),
+			radial-gradient(30% 46% at 62% 52%, rgb(var(--welle-orange) / 0.22), transparent 75%);
+		animation: welle-atmen 2.6s ease-in-out infinite;
 	}
 
+	/* Horizontal: genau eine Kachel (= 50 % der Elementbreite) */
 	@keyframes welle-fliessen {
 		from {
-			background-position-x: 0%;
+			translate: 0 0;
 		}
 		to {
-			background-position-x: 200%;
+			translate: -50% 0;
 		}
 	}
 
-	/* Auf und ab, dadurch wirkt das Farbband wie eine Welle */
 	@keyframes welle-wogen {
 		from {
-			transform: translate3d(0, -7%, 0) scaleY(0.85);
+			transform: translate3d(0, -8%, 0) scaleY(0.85);
 		}
 		to {
-			transform: translate3d(0, 7%, 0) scaleY(1.2);
+			transform: translate3d(0, 8%, 0) scaleY(1.25);
 		}
 	}
 
 	@keyframes welle-drift {
 		from {
-			transform: translate3d(-14%, -5%, 0) scaleY(0.95);
+			transform: translate3d(-16%, -5%, 0) scaleY(0.95);
 		}
 		to {
-			transform: translate3d(14%, 6%, 0) scaleY(1.15);
+			transform: translate3d(16%, 6%, 0) scaleY(1.15);
 		}
 	}
 
 	@keyframes welle-drift-rueck {
 		from {
-			transform: translate3d(12%, 6%, 0) scaleY(1.1);
+			transform: translate3d(14%, 6%, 0) scaleY(1.1);
 		}
 		to {
-			transform: translate3d(-12%, -6%, 0) scaleY(0.9);
+			transform: translate3d(-14%, -6%, 0) scaleY(0.9);
 		}
 	}
 
@@ -332,12 +341,11 @@
 			opacity: 0.45;
 		}
 		50% {
-			transform: scale(1.12);
+			transform: scale(1.14);
 			opacity: 1;
 		}
 	}
 
-	/* Nicht laufend: Animation anhalten, spart Akku auf dem Wanddisplay */
 	.ruhig .welle {
 		animation-play-state: paused;
 	}
