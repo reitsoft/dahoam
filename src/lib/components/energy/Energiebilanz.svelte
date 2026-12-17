@@ -44,15 +44,15 @@
 
 	// Breite der Knoten: links schmaler (PV, Netzbezug), rechts breiter für Namen + Zahl
 	const NW = 50;
-	const ZW = 62;
+	const ZW = 58;
 
 	// Spalten: Quellen | Speicher | Haus | Senken
 	const X_Q = 2;
-	const X_S = 88;
+	const X_S = 82;
 	const SW = 54;
-	const X_H = 174;
-	const HW = 24;
-	const X_Z = B - ZW - 2;
+	const X_H = 178; // leicht nach rechts versetzt
+	const HW = 48; // breit genug für waagerechten Text + Zahl untereinander
+	const X_Z = B - ZW - 1;
 
 	// Eine einzige Skala (px je kWh) für alle Ströme
 	const k = Math.min((H - G_QUELLE) / ZUFLUSS, (H - 3 * G) / (EINSPEISUNG + VERBRAUCH_HAUS));
@@ -303,7 +303,7 @@
 				</text>
 			</g>
 
-			<!-- Haus: schmaler Block mit senkrechter Beschriftung -->
+			<!-- Haus: breiterer Block mit waagerechtem Text und Zahl untereinander -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<g
 				class="cursor-pointer"
@@ -321,17 +321,30 @@
 					fill="none"
 					stroke="rgb(255 255 255 / 0.14)"
 				/>
-				<text
-					transform="rotate(-90 {haus.x + haus.w / 2} {r1(haus.y + haus.h / 2)})"
-					x={haus.x + haus.w / 2}
-					y={r1(haus.y + haus.h / 2)}
-					text-anchor="middle"
-					dominant-baseline="central"
-					class="text-[12px]"
-				>
-					<tspan fill={TEXT_HELLGRAU} class="font-normal">Haus</tspan>
-					<tspan fill={TEXT_WEISS} class="font-semibold tabular-nums" dx="4">{fmt(VERBRAUCH_HAUS)}</tspan>
-				</text>
+				{#if haus.h >= 24}
+					{@const hxc = r1(haus.x + haus.w / 2)}
+					{@const hyc = r1(haus.y + haus.h / 2)}
+					<text
+						x={hxc}
+						y={r1(hyc - 6)}
+						text-anchor="middle"
+						dominant-baseline="central"
+						fill={TEXT_HELLGRAU}
+						class="text-[10px] font-normal"
+					>
+						Haus
+					</text>
+					<text
+						x={hxc}
+						y={r1(hyc + 6)}
+						text-anchor="middle"
+						dominant-baseline="central"
+						fill={TEXT_WEISS}
+						class="text-[11.5px] font-semibold tabular-nums"
+					>
+						{fmt(VERBRAUCH_HAUS)}
+					</text>
+				{/if}
 			</g>
 		</svg>
 	</div>
