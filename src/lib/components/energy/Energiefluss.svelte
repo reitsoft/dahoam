@@ -45,22 +45,22 @@
 		datasets: [
 			{
 				data: [
+					{ from: 'PV', to: 'Einspeisung', flow: EINSPEISUNG },
 					{ from: 'PV', to: 'Haus', flow: PV_AN_GEBAEUDE },
 					{ from: 'PV', to: 'Speicher', flow: BATTERIE_LADUNG },
-					{ from: 'Speicher', to: 'Haus', flow: BATTERIE_ENTLADUNG },
 					{ from: 'Netzbezug', to: 'Haus', flow: NETZBEZUG },
+					{ from: 'Speicher', to: 'Haus', flow: BATTERIE_ENTLADUNG },
 					{ from: 'Haus', to: 'Haushalt', flow: HAUSHALT },
 					{ from: 'Haus', to: 'Heizung', flow: HEIZUNG },
 					{ from: 'Haus', to: 'Warmwasser', flow: WARMWASSER },
-					{ from: 'PV', to: 'Einspeisung', flow: EINSPEISUNG }
 				],
 				// Vertikale Reihenfolge innerhalb jeder Spalte (kleiner = weiter oben)
 				priority: {
-					PV: 0,
-					Netzbezug: 1,
+					Netzbezug: 0,
+					PV: 1,
 					Speicher: 0,
-					Einspeisung: 0,
 					Haus: 1,
+					Einspeisung: 2,
 					Heizung: 0,
 					Warmwasser: 1,
 					Haushalt: 2
@@ -76,7 +76,7 @@
 					Heizung: 3,
 					Warmwasser: 3
 				},
-				nodeWidth: 8,
+				nodeWidth: 12,
 				nodePadding: 10,
 				colorFrom: (ctx) => {
 					const key = ctx.dataset.data[ctx.dataIndex].from;

@@ -1,0 +1,302 @@
+<!-- src/lib/components/energy/Energiefluss.svelte -->
+<script lang="ts">
+	// ── Daten in kWh (noch Dummy-Werte) ─────────────────────────────
+	const PV_ERZEUGT = 3200;
+	const NETZBEZUG = 1110;
+	const EINSPEISUNG = 900;
+	const BATTERIE_LADUNG = 635;
+	const BATTERIE_VERLUST = 35; // Umwandlungsverluste beim Laden/Entladen
+	const BATTERIE_ENTLADUNG = BATTERIE_LADUNG - BATTERIE_VERLUST; // 600
+
+	const PV_DIREKT = PV_ERZEUGT - BATTERIE_LADUNG - EINSPEISUNG; // 1665
+	const VERBRAUCH_HAUS = PV_DIREKT + BATTERIE_ENTLADUNG + NETZBEZUG; // 3375
+
+	const HAUSHALT = Math.round(VERBRAUCH_HAUS * 0.385);
+	const HEIZUNG = Math.round(VERBRAUCH_HAUS * 0.415);
+	const WASSER = VERBRAUCH_HAUS - HAUSHALT - HEIZUNG;
+
+	const ZUFLUSS = PV_ERZEUGT + NETZBEZUG;
+	// Autarkiegrad: Anteil des Hausverbrauchs, der nicht aus dem Netz kam
+	const AUTARKIEGRAD = Math.round(((VERBRAUCH_HAUS - NETZBEZUG) / VERBRAUCH_HAUS) * 100);
+
+	const fmt = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 0 });
+	const r1 = (v: number) => Math.round(v * 10) / 10;
+
+	// ── Farben (Hex, weil sie in SVG-Verläufen stehen) ──────────────
+	const FARBE = {
+		pv: '#e2672f', // --color-orange-500
+		netz: '#2a9db8', // --color-teal-500 (Bezug und Einspeisung)
+		speicher: '#7aa83a', // --color-leaf-500
+		haus: '#2f5b78', // --color-ink-blue
+		haushalt: '#3d7a9f', // Abstufungen von ink-blue
+		heizung: '#5f9bbd',
+		wasser: '#8fbdd6'
+	};
+	const TEXT_DUNKEL = '#1b1c20';
+
+	// ── Geometrie (viewBox 360 × 196) ───────────────────────────────
+	const B = 360;
+	const H = 196;
+	const G = 6; // Abstand zwischen den Knoten rechts
+	const G_QUELLE = 20; // Luft zwischen PV und Netzbezug: hier läuft der Speicher durch
+	const NW = 6; // Breite der dünnen Knoten
+
+	// Spalten: Quellen | Speicher | Haus | Senken
+	const X_Q = 62;
+	const X_S = 113;
+	const SW = 46;
+	const X_H = 204;
+	const HW = 22;
+	const X_Z = 274;
+
+	// Eine einzige Skala (px je kWh) für alle Ströme
+	const k = Math.min((H - G_QUELLE) / ZUFLUSS, (H - 3 * G) / (EINSPEISUNG + VERBRAUCH_HAUS));
+	const h = (v: number) => v * k;
+
+	type Knoten = {
+		id: string;
+		wert: number;
+		farbe: string;
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+	};
+
+	const pv: Knoten = { id: 'PV', wert: PV_ERZEUGT, farbe: FARBE.pv, x: X_Q, y: 0, w: NW, h: h(PV_ERZEUGT) };
+	const netz: Knoten = {
+		id: 'Netzbezug',
+		wert: NETZBEZUG,
+		farbe: FARBE.netz,
+		x: X_Q,
+		y: pv.h + G_QUELLE,
+		w: NW,
+		h: h(NETZBEZUG)
+	};
+
+	// Rechte Spalte: Einspeisung als oberste "Überholspur", darunter die Verbraucher
+	const einsp: Knoten = { id: 'Einspeisung', wert: EINSPEISUNG, farbe: FARBE.netz, x: X_Z, y: 0, w: NW, h: h(EINSPEISUNG) };
+	const haushalt: Knoten = { id: 'Haushalt', wert: HAUSHALT, farbe: FARBE.haushalt, x: X_Z, y: einsp.h + G, w: NW, h: h(HAUSHALT) };
+	const heizung: Knoten = { id: 'Heizung', wert: HEIZUNG, farbe: FARBE.heizung, x: X_Z, y: haushalt.y + haushalt.h + G, w: NW, h: h(HEIZUNG) };
+	const wasser: Knoten = { id: 'Wasser', wert: WASSER, farbe: FARBE.wasser, x: X_Z, y: heizung.y + heizung.h + G, w: NW, h: h(WASSER) };
+
+	// Haus als Hub, auf Höhe der Verbraucher
+	const haus: Knoten = { id: 'Haus', wert: VERBRAUCH_HAUS, farbe: FARBE.haus, x: X_H, y: haushalt.y, w: HW, h: h(VERBRAUCH_HAUS) };
+
+	// Anschlusspunkte (Slots) auf PV und Haus
+	const pvSlotHaus = pv.y + h(EINSPEISUNG);
+	const pvSlotSpeicher = pvSlotHaus + h(PV_DIREKT);
+	const hausSlotPv = haus.y;
+	const hausSlotSpeicher = hausSlotPv + h(PV_DIREKT);
+	const hausSlotNetz = hausSlotSpeicher + h(BATTERIE_ENTLADUNG);
+
+	// Speicher: mittig im Kanal zwischen dem PV-Strom ins Haus (oben) und dem Netzstrom (unten)
+	const kanalOben = (pvSlotHaus + h(PV_DIREKT) + hausSlotPv + h(PV_DIREKT)) / 2;
+	const kanalUnten = (netz.y + hausSlotNetz) / 2;
+	const speicher: Knoten = {
+		id: 'Speicher',
+		wert: BATTERIE_LADUNG,
+		farbe: FARBE.speicher,
+		x: X_S,
+		y: (kanalOben + kanalUnten) / 2 - h(BATTERIE_LADUNG) / 2,
+		w: SW,
+		h: h(BATTERIE_LADUNG)
+	};
+
+	const knoten: Record<string, Knoten> = Object.fromEntries(
+		[pv, netz, speicher, haus, einsp, haushalt, heizung, wasser].map((n) => [n.id, n])
+	);
+
+	// ── Ströme ──────────────────────────────────────────────────────
+	type Strom = { id: string; von: string; nach: string; wert: number; x0: number; x1: number; y0: number; y1: number };
+
+	const ströme: Strom[] = [
+		{ von: 'PV', nach: 'Einspeisung', wert: EINSPEISUNG, x0: X_Q + NW, x1: X_Z, y0: pv.y, y1: einsp.y },
+		{ von: 'PV', nach: 'Haus', wert: PV_DIREKT, x0: X_Q + NW, x1: X_H, y0: pvSlotHaus, y1: hausSlotPv },
+		{ von: 'PV', nach: 'Speicher', wert: BATTERIE_LADUNG, x0: X_Q + NW, x1: X_S, y0: pvSlotSpeicher, y1: speicher.y },
+		{ von: 'Netzbezug', nach: 'Haus', wert: NETZBEZUG, x0: X_Q + NW, x1: X_H, y0: netz.y, y1: hausSlotNetz },
+		{ von: 'Speicher', nach: 'Haus', wert: BATTERIE_ENTLADUNG, x0: X_S + SW, x1: X_H, y0: speicher.y, y1: hausSlotSpeicher },
+		{ von: 'Haus', nach: 'Haushalt', wert: HAUSHALT, x0: X_H + HW, x1: X_Z, y0: haus.y, y1: haushalt.y },
+		{ von: 'Haus', nach: 'Heizung', wert: HEIZUNG, x0: X_H + HW, x1: X_Z, y0: haus.y + h(HAUSHALT), y1: heizung.y },
+		{ von: 'Haus', nach: 'Wasser', wert: WASSER, x0: X_H + HW, x1: X_Z, y0: haus.y + h(HAUSHALT + HEIZUNG), y1: wasser.y }
+	].map((s) => ({ ...s, id: `${s.von}>${s.nach}` }));
+
+	// Band mit weicher S-Kurve zwischen zwei Anschlusspunkten
+	function band(s: Strom): string {
+		const b = h(s.wert);
+		const xm = (s.x0 + s.x1) / 2;
+		const [a0, a1, c0, c1] = [r1(s.y0), r1(s.y1), r1(s.y0 + b), r1(s.y1 + b)];
+		return `M${s.x0},${a0} C${xm},${a0} ${xm},${a1} ${s.x1},${a1} L${s.x1},${c1} C${xm},${c1} ${xm},${c0} ${s.x0},${c0} Z`;
+	}
+
+	// ── Details bei Hover/Tippen (ersetzt den Autarkie-Wert in der Kopfzeile) ──
+	const texte: Record<string, string> = {
+		PV: `PV · ${fmt(PV_ERZEUGT)} erzeugt`,
+		Netzbezug: `Netzbezug · ${fmt(NETZBEZUG)}`,
+		Speicher: `Speicher · ↓${fmt(BATTERIE_LADUNG)} ↑${fmt(BATTERIE_ENTLADUNG)} · ${fmt(BATTERIE_VERLUST)} Verlust`,
+		Haus: `Haus · ${fmt(VERBRAUCH_HAUS)} Verbrauch`,
+		Einspeisung: `Einspeisung · ${fmt(EINSPEISUNG)}`,
+		Haushalt: `Haushalt · ${fmt(HAUSHALT)}`,
+		Heizung: `Heizung · ${fmt(HEIZUNG)}`,
+		Wasser: `Wasser · ${fmt(WASSER)}`
+	};
+	for (const s of ströme) {
+		const anteil = Math.round((s.wert / knoten[s.von].wert) * 100);
+		texte[s.id] = `${s.von} → ${s.nach} · ${fmt(s.wert)}${anteil < 100 ? ` · ${anteil} %` : ''}`;
+	}
+
+	// ── Interaktion: Maus = Hover, Touch = Tippen (nochmal tippen oder daneben = zurück) ──
+	let aktiv = $state<string | null>(null);
+	const betreten = (e: PointerEvent, id: string) => {
+		if (e.pointerType === 'mouse') aktiv = id;
+	};
+	const verlassen = (e: PointerEvent) => {
+		if (e.pointerType === 'mouse') aktiv = null;
+	};
+	const tippen = (e: PointerEvent, id: string) => {
+		if (e.pointerType !== 'mouse') aktiv = aktiv === id ? null : id;
+	};
+
+	// Ströme des aktiven Elements leuchten, der Rest tritt zurück
+	function deckkraft(s: Strom): number {
+		if (!aktiv) return 0.4;
+		return aktiv === s.id || aktiv === s.von || aktiv === s.nach ? 0.82 : 0.1;
+	}
+</script>
+
+<!-- Beschriftetes dünnes Knotenelement: Name und Wert in der Randspalte links bzw. rechts -->
+{#snippet beschriftet(n: Knoten, seite: 'l' | 'r')}
+	{@const x = seite === 'l' ? X_Q - 6 : X_Z + NW + 8}
+	{@const yc = n.y + n.h / 2}
+	{@const anker = seite === 'l' ? 'end' : 'start'}
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<g
+		class="cursor-pointer"
+		onpointerenter={(e) => betreten(e, n.id)}
+		onpointerleave={verlassen}
+		onpointerdown={(e) => tippen(e, n.id)}
+	>
+		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="2" fill={n.farbe} />
+		<text {x} y={r1(yc - 3)} text-anchor={anker} class="fill-cream-300 text-[10px]">{n.id}</text>
+		<text {x} y={r1(yc + 10)} text-anchor={anker} class="fill-cream-100 text-xs font-semibold tabular-nums">
+			{fmt(n.wert)}
+		</text>
+	</g>
+{/snippet}
+
+<!-- Ohne Kartenrahmen, Überschrift wie bei Zähler, Monat und Jahr. -->
+<section class="relative flex max-h-full min-h-0 w-full flex-col gap-3 px-1 py-2">
+	<div class="flex shrink-0 items-center justify-between gap-3">
+		<h2 class="shrink-0 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">
+			Energiefluss<span class="ml-2 tracking-normal text-cream-300/50 normal-case">kWh</span>
+		</h2>
+		<span class="min-w-0 truncate text-xs font-light text-cream-300/70 tabular-nums">
+			{#if aktiv}
+				{texte[aktiv]}
+			{:else}
+				Autarkie
+				<span class="ml-1 font-semibold text-leaf-500">{AUTARKIEGRAD} %</span>
+			{/if}
+		</span>
+	</div>
+
+	<div class="relative mx-auto aspect-[360/196] min-h-24 w-full max-w-[26rem] shrink">
+		<svg
+			viewBox="0 0 {B} {H}"
+			class="h-full w-full select-none"
+			role="img"
+			aria-label="Energiefluss: PV {fmt(PV_ERZEUGT)} kWh und Netzbezug {fmt(NETZBEZUG)} kWh fließen über Speicher und Haus in Einspeisung, Haushalt, Heizung und Wasser."
+		>
+			<defs>
+				{#each ströme as s, i (s.id)}
+					<linearGradient id="ef-{i}" gradientUnits="userSpaceOnUse" x1={s.x0} x2={s.x1} y1="0" y2="0">
+						<stop offset="0" stop-color={knoten[s.von].farbe} />
+						<stop offset="1" stop-color={knoten[s.nach].farbe} />
+					</linearGradient>
+				{/each}
+			</defs>
+
+			<!-- Hintergrund: Tippen daneben setzt die Auswahl zurück -->
+			<rect width={B} height={H} fill="transparent" onpointerdown={() => (aktiv = null)} />
+
+			<!-- Ströme -->
+			{#each ströme as s, i (s.id)}
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<path
+					d={band(s)}
+					fill="url(#ef-{i})"
+					class="cursor-pointer transition-[fill-opacity] duration-200 motion-reduce:transition-none"
+					style="fill-opacity: {deckkraft(s)}"
+					onpointerenter={(e) => betreten(e, s.id)}
+					onpointerleave={verlassen}
+					onpointerdown={(e) => tippen(e, s.id)}
+				>
+					<title>{texte[s.id]} kWh</title>
+				</path>
+			{/each}
+
+			<!-- Quellen (links) und Senken (rechts) -->
+			{#each [pv, netz] as n (n.id)}
+				{@render beschriftet(n, 'l')}
+			{/each}
+			{#each [einsp, haushalt, heizung, wasser] as n (n.id)}
+				{@render beschriftet(n, 'r')}
+			{/each}
+
+			<!-- Speicher: Block mit Batterie-Symbol und Ladungsmenge -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<g
+				class="cursor-pointer"
+				onpointerenter={(e) => betreten(e, 'Speicher')}
+				onpointerleave={verlassen}
+				onpointerdown={(e) => tippen(e, 'Speicher')}
+			>
+				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="4" fill={speicher.farbe} />
+				<g transform="translate({speicher.x + 6} {r1(speicher.y + speicher.h / 2 - 4)})">
+					<rect width="11" height="8" rx="1.5" fill="none" stroke={TEXT_DUNKEL} stroke-width="1.4" />
+					<rect x="12" y="2.5" width="1.6" height="3" rx="0.5" fill={TEXT_DUNKEL} />
+				</g>
+				<text
+					x={speicher.x + 22}
+					y={r1(speicher.y + speicher.h / 2)}
+					dominant-baseline="central"
+					fill={TEXT_DUNKEL}
+					class="text-[11px] font-semibold tabular-nums"
+				>
+					{fmt(BATTERIE_LADUNG)}
+				</text>
+			</g>
+
+			<!-- Haus: schmaler Block mit senkrechter Beschriftung -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<g
+				class="cursor-pointer"
+				onpointerenter={(e) => betreten(e, 'Haus')}
+				onpointerleave={verlassen}
+				onpointerdown={(e) => tippen(e, 'Haus')}
+			>
+				<rect x={haus.x} y={r1(haus.y)} width={haus.w} height={r1(haus.h)} rx="4" fill={haus.farbe} />
+				<rect
+					x={haus.x + 0.5}
+					y={r1(haus.y + 0.5)}
+					width={haus.w - 1}
+					height={r1(haus.h - 1)}
+					rx="3.5"
+					fill="none"
+					stroke="rgb(255 255 255 / 0.1)"
+				/>
+				<text
+					transform="rotate(-90 {haus.x + haus.w / 2} {r1(haus.y + haus.h / 2)})"
+					x={haus.x + haus.w / 2}
+					y={r1(haus.y + haus.h / 2)}
+					text-anchor="middle"
+					dominant-baseline="central"
+					class="fill-cream-100 text-[11px]"
+				>
+					<tspan class="font-light opacity-80">Haus</tspan>
+					<tspan class="font-semibold tabular-nums" dx="4">{fmt(VERBRAUCH_HAUS)}</tspan>
+				</text>
+			</g>
+		</svg>
+	</div>
+</section>
