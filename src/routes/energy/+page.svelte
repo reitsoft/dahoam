@@ -7,16 +7,23 @@
 	import Zaehler from '$lib/components/energy/Zaehler.svelte';
 	import Monat from '$lib/components/energy/Monat.svelte';
 	import Jahr from '$lib/components/energy/Jahr.svelte';
-	import CardStromfluss from '$lib/components/energy/CardStromfluss.svelte';
+	import Energiefluss from '$lib/components/energy/Energiefluss.svelte';
 
 	let { data }: PageProps = $props();
+
+	type Ansicht = 'monat' | 'jahr';
+	const ansichten: { id: Ansicht; label: string }[] = [
+		{ id: 'monat', label: 'Monat' },
+		{ id: 'jahr', label: 'Jahr' }
+	];
+
+	let ansicht = $state<Ansicht>('monat');
 </script>
 
 <Viewport>
 	<AppHeader title="Energie" />
 
-	<!-- Alle drei Zeilen sind flexibel (Zähler 0,5fr, Monat und Jahr je 1fr) und der Inhalt sitzt
-	     mittig in seiner Zeile, so liegen die Trennlinien gleichmäßig zwischen den Komponenten.
+	<!-- Drei flexible Zeilen: Zähler (0,5fr), Monat/Jahr umschaltbar (1fr), Stromfluss (1fr).
 	     minmax(0,…) verhindert, dass Inhalt die Seite aufbläht.
 	     Zwischen den Zeilen sitzt eine Trennlinie wie bei /geraete. -->
 	<main
@@ -26,22 +33,44 @@
 			<Zaehler zaehlerstand={data.zaehler.importActive} daten={data.zaehler} />
 		</div>
 
-		<div class="flex min-h-0 items-center">
-			<Monat verbrauchProTag={data.verbrauchProTag} />
+		<!-- Monat und Jahr an derselben Stelle, Umschalter als Overlay oben rechts -->
+		<div class="relative flex min-h-0 items-center">
+			<div
+				class="schalter absolute top-2 right-1 z-10 inline-flex h-7 items-center rounded-full p-0.5"
+				role="tablist"
+				aria-label="Zeitraum"
+			>
+				{#each ansichten as a (a.id)}
+					<button
+						type="button"
+						role="tab"
+						aria-selected={ansicht === a.id}
+						onclick={() => (ansicht = a.id)}
+						class="h-full cursor-pointer touch-manipulation rounded-full px-3 text-[10px] font-light tracking-[0.18em] uppercase transition-colors [-webkit-tap-highlight-color:transparent] {ansicht ===
+						a.id
+							? 'bg-white/10 text-cream-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]'
+							: 'text-cream-300/60'}"
+					>
+						{a.label}
+					</button>
+				{/each}
+			</div>
+
+			{#if ansicht === 'monat'}
+				<Monat verbrauchProTag={data.verbrauchProTag} />
+			{:else}
+				<Jahr data={data.verbrauchJahr} />
+			{/if}
 		</div>
 
 		<div class="flex min-h-0 items-center">
-			<Jahr data={data.verbrauchJahr} />
+			<Energiefluss />
 		</div>
-
-		<!-- <CardStromfluss /> --> <!-- Kommt woanders hin -->
 	</main>
 </Viewport>
 
 <style>
-	/* Seitenhintergrund als Pseudo-Elemente von <main>: so zählt divide-y sie nicht als Kind
-	   und sie belegen keine Grid-Zeile. Oben und unten weich ausgeblendet, damit weder an der
-	   Kopfzeile noch an der Navigation eine Kante entsteht. */
+	/* unverändert */
 	.seite::before,
 	.seite::after {
 		content: '';
@@ -52,8 +81,6 @@
 		mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
 	}
 
-	/* Feste Farbfelder, grob an den Komponenten ausgerichtet:
-	   Orange oben links (Zähler), Teal rechts in der Mitte (Monat), Blau unten (Jahr) */
 	.seite::before {
 		inset: 0;
 		background:
@@ -63,7 +90,6 @@
 			radial-gradient(55% 20% at 92% 88%, rgb(var(--welle-teal) / 0.12), transparent 72%);
 	}
 
-	/* Zusätzliche, sehr langsam wandernde Lichter: damit die Fläche lebt, ohne abzulenken */
 	.seite::after {
 		inset: -10% -25%;
 		background:
