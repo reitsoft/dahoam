@@ -32,22 +32,27 @@
 		heizung: '#5f9bbd',
 		wasser: '#8fbdd6'
 	};
-	const TEXT_DUNKEL = '#1b1c20';
+	const TEXT_HELLGRAU = '#e5e7eb';
+	const TEXT_WEISS = '#ffffff';
+	const RECHTECK_SCHLEIER = 'rgb(0 0 0 / 0.24)';
 
 	// ── Geometrie (viewBox 360 × 196) ───────────────────────────────
 	const B = 360;
 	const H = 196;
 	const G = 6; // Abstand zwischen den Knoten rechts
 	const G_QUELLE = 20; // Luft zwischen PV und Netzbezug: hier läuft der Speicher durch
-	const NW = 6; // Breite der dünnen Knoten
+
+	// Breite der Knoten: links schmaler (PV, Netzbezug), rechts breiter für Namen + Zahl
+	const NW = 50;
+	const ZW = 62;
 
 	// Spalten: Quellen | Speicher | Haus | Senken
-	const X_Q = 62;
-	const X_S = 113;
-	const SW = 46;
-	const X_H = 204;
-	const HW = 22;
-	const X_Z = 274;
+	const X_Q = 2;
+	const X_S = 88;
+	const SW = 54;
+	const X_H = 174;
+	const HW = 24;
+	const X_Z = B - ZW - 2;
 
 	// Eine einzige Skala (px je kWh) für alle Ströme
 	const k = Math.min((H - G_QUELLE) / ZUFLUSS, (H - 3 * G) / (EINSPEISUNG + VERBRAUCH_HAUS));
@@ -75,10 +80,10 @@
 	};
 
 	// Rechte Spalte: Einspeisung als oberste "Überholspur", darunter die Verbraucher
-	const einsp: Knoten = { id: 'Einspeisung', wert: EINSPEISUNG, farbe: FARBE.netz, x: X_Z, y: 0, w: NW, h: h(EINSPEISUNG) };
-	const haushalt: Knoten = { id: 'Haushalt', wert: HAUSHALT, farbe: FARBE.haushalt, x: X_Z, y: einsp.h + G, w: NW, h: h(HAUSHALT) };
-	const heizung: Knoten = { id: 'Heizung', wert: HEIZUNG, farbe: FARBE.heizung, x: X_Z, y: haushalt.y + haushalt.h + G, w: NW, h: h(HEIZUNG) };
-	const wasser: Knoten = { id: 'Wasser', wert: WASSER, farbe: FARBE.wasser, x: X_Z, y: heizung.y + heizung.h + G, w: NW, h: h(WASSER) };
+	const einsp: Knoten = { id: 'Einspeisung', wert: EINSPEISUNG, farbe: FARBE.netz, x: X_Z, y: 0, w: ZW, h: h(EINSPEISUNG) };
+	const haushalt: Knoten = { id: 'Haushalt', wert: HAUSHALT, farbe: FARBE.haushalt, x: X_Z, y: einsp.h + G, w: ZW, h: h(HAUSHALT) };
+	const heizung: Knoten = { id: 'Heizung', wert: HEIZUNG, farbe: FARBE.heizung, x: X_Z, y: haushalt.y + haushalt.h + G, w: ZW, h: h(HEIZUNG) };
+	const wasser: Knoten = { id: 'Wasser', wert: WASSER, farbe: FARBE.wasser, x: X_Z, y: heizung.y + heizung.h + G, w: ZW, h: h(WASSER) };
 
 	// Haus als Hub, auf Höhe der Verbraucher
 	const haus: Knoten = { id: 'Haus', wert: VERBRAUCH_HAUS, farbe: FARBE.haus, x: X_H, y: haushalt.y, w: HW, h: h(VERBRAUCH_HAUS) };
@@ -164,11 +169,11 @@
 	}
 </script>
 
-<!-- Beschriftetes dünnes Knotenelement: Name und Wert in der Randspalte links bzw. rechts -->
-{#snippet beschriftet(n: Knoten, seite: 'l' | 'r')}
-	{@const x = seite === 'l' ? X_Q - 6 : X_Z + NW + 8}
-	{@const yc = n.y + n.h / 2}
-	{@const anker = seite === 'l' ? 'end' : 'start'}
+<!-- Knotenelement: Name (Hellgrau) und Zahl (Weiß) zentriert innerhalb des Rechtecks -->
+{#snippet imRechteck(n: Knoten)}
+	{@const xc = r1(n.x + n.w / 2)}
+	{@const yc = r1(n.y + n.h / 2)}
+	{@const zweizeilig = n.h >= 22}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<g
 		class="cursor-pointer"
@@ -176,11 +181,41 @@
 		onpointerleave={verlassen}
 		onpointerdown={(e) => tippen(e, n.id)}
 	>
-		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="2" fill={n.farbe} />
-		<text {x} y={r1(yc - 3)} text-anchor={anker} class="fill-cream-300 text-[10px]">{n.id}</text>
-		<text {x} y={r1(yc + 10)} text-anchor={anker} class="fill-cream-100 text-xs font-semibold tabular-nums">
-			{fmt(n.wert)}
-		</text>
+		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="3" fill={n.farbe} />
+		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="3" fill={RECHTECK_SCHLEIER} />
+		{#if zweizeilig}
+			<text
+				x={xc}
+				y={r1(yc - 5.5)}
+				text-anchor="middle"
+				dominant-baseline="central"
+				fill={TEXT_HELLGRAU}
+				class="text-[9.5px] font-normal"
+			>
+				{n.id}
+			</text>
+			<text
+				x={xc}
+				y={r1(yc + 5.5)}
+				text-anchor="middle"
+				dominant-baseline="central"
+				fill={TEXT_WEISS}
+				class="text-[11px] font-semibold tabular-nums"
+			>
+				{fmt(n.wert)}
+			</text>
+		{:else}
+			<text
+				x={xc}
+				y={yc}
+				text-anchor="middle"
+				dominant-baseline="central"
+				class="text-[9px] tabular-nums"
+			>
+				<tspan fill={TEXT_HELLGRAU} class="font-normal">{n.id}</tspan>
+				<tspan fill={TEXT_WEISS} class="font-semibold" dx="3">{fmt(n.wert)}</tspan>
+			</text>
+		{/if}
 	</g>
 {/snippet}
 
@@ -217,7 +252,7 @@
 			</defs>
 
 			<!-- Hintergrund: Tippen daneben setzt die Auswahl zurück -->
-			<rect width={B} height={H} fill="transparent" onpointerdown={() => (aktiv = null)} />
+			<rect role="button" tabindex="0" width={B} height={H} fill="transparent" onpointerdown={() => (aktiv = null)} />
 
 			<!-- Ströme -->
 			{#each ströme as s, i (s.id)}
@@ -237,10 +272,10 @@
 
 			<!-- Quellen (links) und Senken (rechts) -->
 			{#each [pv, netz] as n (n.id)}
-				{@render beschriftet(n, 'l')}
+				{@render imRechteck(n)}
 			{/each}
 			{#each [einsp, haushalt, heizung, wasser] as n (n.id)}
-				{@render beschriftet(n, 'r')}
+				{@render imRechteck(n)}
 			{/each}
 
 			<!-- Speicher: Block mit Batterie-Symbol und Ladungsmenge -->
@@ -252,16 +287,17 @@
 				onpointerdown={(e) => tippen(e, 'Speicher')}
 			>
 				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="4" fill={speicher.farbe} />
-				<g transform="translate({speicher.x + 6} {r1(speicher.y + speicher.h / 2 - 4)})">
-					<rect width="11" height="8" rx="1.5" fill="none" stroke={TEXT_DUNKEL} stroke-width="1.4" />
-					<rect x="12" y="2.5" width="1.6" height="3" rx="0.5" fill={TEXT_DUNKEL} />
+				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="4" fill={RECHTECK_SCHLEIER} />
+				<g transform="translate({speicher.x + 6} {r1(speicher.y + speicher.h / 2 - 4.5)})">
+					<rect width="12" height="9" rx="1.5" fill="none" stroke={TEXT_HELLGRAU} stroke-width="1.4" />
+					<rect x="13" y="2.8" width="1.8" height="3.4" rx="0.5" fill={TEXT_HELLGRAU} />
 				</g>
 				<text
-					x={speicher.x + 22}
+					x={speicher.x + 24}
 					y={r1(speicher.y + speicher.h / 2)}
 					dominant-baseline="central"
-					fill={TEXT_DUNKEL}
-					class="text-[11px] font-semibold tabular-nums"
+					fill={TEXT_WEISS}
+					class="text-[12px] font-semibold tabular-nums"
 				>
 					{fmt(BATTERIE_LADUNG)}
 				</text>
@@ -283,7 +319,7 @@
 					height={r1(haus.h - 1)}
 					rx="3.5"
 					fill="none"
-					stroke="rgb(255 255 255 / 0.1)"
+					stroke="rgb(255 255 255 / 0.14)"
 				/>
 				<text
 					transform="rotate(-90 {haus.x + haus.w / 2} {r1(haus.y + haus.h / 2)})"
@@ -291,10 +327,10 @@
 					y={r1(haus.y + haus.h / 2)}
 					text-anchor="middle"
 					dominant-baseline="central"
-					class="fill-cream-100 text-[11px]"
+					class="text-[12px]"
 				>
-					<tspan class="font-light opacity-80">Haus</tspan>
-					<tspan class="font-semibold tabular-nums" dx="4">{fmt(VERBRAUCH_HAUS)}</tspan>
+					<tspan fill={TEXT_HELLGRAU} class="font-normal">Haus</tspan>
+					<tspan fill={TEXT_WEISS} class="font-semibold tabular-nums" dx="4">{fmt(VERBRAUCH_HAUS)}</tspan>
 				</text>
 			</g>
 		</svg>
