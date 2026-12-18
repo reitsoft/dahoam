@@ -25,16 +25,16 @@
 	// ── Farben (Hex, weil sie in SVG-Verläufen stehen) ──────────────
 	const FARBE = {
 		pv: '#e2672f', // --color-orange-500
-		netz: '#2a9db8', // --color-teal-500 (Bezug und Einspeisung)
+		netz: '#6f7c87', // Dezent gräulich (Bezug und Einspeisung)
 		speicher: '#7aa83a', // --color-leaf-500
 		haus: '#2f5b78', // --color-ink-blue
-		haushalt: '#3d7a9f', // Abstufungen von ink-blue
-		heizung: '#d97b29', // warmer Akzent wie im Ziel-Design
-		wasser: '#5f9bbd'
+		haushalt: '#6aa84f', // Grün wie im Zielbild
+		heizung: '#d97b29', // Orange wie im Zielbild
+		wasser: '#4e8cb5' // Blau wie im Zielbild
 	};
 	const TEXT_HELLGRAU = '#e5e7eb';
 	const TEXT_WEISS = '#ffffff';
-	const RECHTECK_SCHLEIER = 'rgb(0 0 0 / 0.16)';
+	const RECHTECK_SCHLEIER = 'rgb(0 0 0 / 0.18)';
 
 	// ── Geometrie (viewBox 360 × 196) ───────────────────────────────
 	const B = 360;
@@ -54,15 +54,19 @@
 	const HW = 48; // breit genug für waagerechten Text + Zahl untereinander
 	const X_Z = B - ZW - 1;
 
-	// Eine einzige Skala (px je kWh) für alle Ströme
+	// Eine einzige Skala (px je kWh) für alle Knoten und Ströme
 	const k = Math.min((H - G_QUELLE) / ZUFLUSS, (H - 3 * G) / (EINSPEISUNG + VERBRAUCH_HAUS));
 	const h = (v: number) => v * k;
+
+	// Separater Skalierungsfaktor für die Bandbreiten der Verbindungen (1 = volle Höhe, < 1 = proportional schmaler)
+	const STROM_FAKTOR = 0.72;
+	const hStrom = (v: number) => h(v) * STROM_FAKTOR;
 
 	type Knoten = {
 		id: string;
 		wert: number;
 		farbe: string;
-		glow: string;
+		outlineGlow: string;
 		x: number;
 		y: number;
 		w: number;
@@ -73,7 +77,7 @@
 		id: 'PV',
 		wert: PV_ERZEUGT,
 		farbe: FARBE.pv,
-		glow: 'rgb(226 103 47 / 0.22)',
+		outlineGlow: '#ff9d66',
 		x: X_Q,
 		y: 0,
 		w: NW,
@@ -83,7 +87,7 @@
 		id: 'Netzbezug',
 		wert: NETZBEZUG,
 		farbe: FARBE.netz,
-		glow: 'rgb(42 157 184 / 0.22)',
+		outlineGlow: '#b4c0ca',
 		x: X_Q,
 		y: pv.h + G_QUELLE,
 		w: NW,
@@ -95,7 +99,7 @@
 		id: 'Einspeisung',
 		wert: EINSPEISUNG,
 		farbe: FARBE.netz,
-		glow: 'rgb(42 157 184 / 0.2)',
+		outlineGlow: '#b4c0ca',
 		x: X_Z,
 		y: 0,
 		w: ZW,
@@ -105,7 +109,7 @@
 		id: 'Haushalt',
 		wert: HAUSHALT,
 		farbe: FARBE.haushalt,
-		glow: 'rgb(61 122 159 / 0.18)',
+		outlineGlow: '#a6dc8b',
 		x: X_Z,
 		y: einsp.h + G,
 		w: ZW,
@@ -115,7 +119,7 @@
 		id: 'Heizung',
 		wert: HEIZUNG,
 		farbe: FARBE.heizung,
-		glow: 'rgb(217 123 41 / 0.2)',
+		outlineGlow: '#ffb169',
 		x: X_Z,
 		y: haushalt.y + haushalt.h + G,
 		w: ZW,
@@ -125,7 +129,7 @@
 		id: 'Wasser',
 		wert: WASSER,
 		farbe: FARBE.wasser,
-		glow: 'rgb(95 155 189 / 0.18)',
+		outlineGlow: '#95c8e8',
 		x: X_Z,
 		y: heizung.y + heizung.h + G,
 		w: ZW,
@@ -137,7 +141,7 @@
 		id: 'Haus',
 		wert: VERBRAUCH_HAUS,
 		farbe: FARBE.haus,
-		glow: 'rgb(47 91 120 / 0.22)',
+		outlineGlow: '#78b2d6',
 		x: X_H,
 		y: haushalt.y,
 		w: HW,
@@ -158,7 +162,7 @@
 		id: 'Speicher',
 		wert: BATTERIE_LADUNG,
 		farbe: FARBE.speicher,
-		glow: 'rgb(122 168 58 / 0.22)',
+		outlineGlow: '#b8e07c',
 		x: X_S,
 		y: (kanalOben + kanalUnten) / 2 - h(BATTERIE_LADUNG) / 2,
 		w: SW,
@@ -169,23 +173,109 @@
 		[pv, netz, speicher, haus, einsp, haushalt, heizung, wasser].map((n) => [n.id, n])
 	);
 
+	// Hilfsfunktion: zentriert ein schmaleres Band innerhalb seines Slots
+	const zentriert = (slotY: number, slotHoehe: number, bandHoehe: number) =>
+		slotY + (slotHoehe - bandHoehe) / 2;
+
 	// ── Ströme ──────────────────────────────────────────────────────
-	type Strom = { id: string; von: string; nach: string; wert: number; x0: number; x1: number; y0: number; y1: number };
+	type Strom = {
+		id: string;
+		von: string;
+		nach: string;
+		wert: number;
+		x0: number;
+		x1: number;
+		y0: number;
+		y1: number;
+		bandH: number;
+	};
 
 	const ströme: Strom[] = [
-		{ von: 'PV', nach: 'Einspeisung', wert: EINSPEISUNG, x0: X_Q + NW, x1: X_Z, y0: pv.y, y1: einsp.y },
-		{ von: 'PV', nach: 'Haus', wert: PV_DIREKT, x0: X_Q + NW, x1: X_H, y0: pvSlotHaus, y1: hausSlotPv },
-		{ von: 'PV', nach: 'Speicher', wert: BATTERIE_LADUNG, x0: X_Q + NW, x1: X_S, y0: pvSlotSpeicher, y1: speicher.y },
-		{ von: 'Netzbezug', nach: 'Haus', wert: NETZBEZUG, x0: X_Q + NW, x1: X_H, y0: netz.y, y1: hausSlotNetz },
-		{ von: 'Speicher', nach: 'Haus', wert: BATTERIE_ENTLADUNG, x0: X_S + SW, x1: X_H, y0: speicher.y, y1: hausSlotSpeicher },
-		{ von: 'Haus', nach: 'Haushalt', wert: HAUSHALT, x0: X_H + HW, x1: X_Z, y0: haus.y, y1: haushalt.y },
-		{ von: 'Haus', nach: 'Heizung', wert: HEIZUNG, x0: X_H + HW, x1: X_Z, y0: haus.y + h(HAUSHALT), y1: heizung.y },
-		{ von: 'Haus', nach: 'Wasser', wert: WASSER, x0: X_H + HW, x1: X_Z, y0: haus.y + h(HAUSHALT + HEIZUNG), y1: wasser.y }
+		{
+			von: 'PV',
+			nach: 'Einspeisung',
+			wert: EINSPEISUNG,
+			x0: X_Q + NW,
+			x1: X_Z,
+			y0: zentriert(pv.y, h(EINSPEISUNG), hStrom(EINSPEISUNG)),
+			y1: zentriert(einsp.y, h(EINSPEISUNG), hStrom(EINSPEISUNG)),
+			bandH: hStrom(EINSPEISUNG)
+		},
+		{
+			von: 'PV',
+			nach: 'Haus',
+			wert: PV_DIREKT,
+			x0: X_Q + NW,
+			x1: X_H,
+			y0: zentriert(pvSlotHaus, h(PV_DIREKT), hStrom(PV_DIREKT)),
+			y1: zentriert(hausSlotPv, h(PV_DIREKT), hStrom(PV_DIREKT)),
+			bandH: hStrom(PV_DIREKT)
+		},
+		{
+			von: 'PV',
+			nach: 'Speicher',
+			wert: BATTERIE_LADUNG,
+			x0: X_Q + NW,
+			x1: X_S,
+			y0: zentriert(pvSlotSpeicher, h(BATTERIE_LADUNG), hStrom(BATTERIE_LADUNG)),
+			y1: zentriert(speicher.y, h(BATTERIE_LADUNG), hStrom(BATTERIE_LADUNG)),
+			bandH: hStrom(BATTERIE_LADUNG)
+		},
+		{
+			von: 'Netzbezug',
+			nach: 'Haus',
+			wert: NETZBEZUG,
+			x0: X_Q + NW,
+			x1: X_H,
+			y0: zentriert(netz.y, h(NETZBEZUG), hStrom(NETZBEZUG)),
+			y1: zentriert(hausSlotNetz, h(NETZBEZUG), hStrom(NETZBEZUG)),
+			bandH: hStrom(NETZBEZUG)
+		},
+		{
+			von: 'Speicher',
+			nach: 'Haus',
+			wert: BATTERIE_ENTLADUNG,
+			x0: X_S + SW,
+			x1: X_H,
+			y0: zentriert(speicher.y, h(BATTERIE_ENTLADUNG), hStrom(BATTERIE_ENTLADUNG)),
+			y1: zentriert(hausSlotSpeicher, h(BATTERIE_ENTLADUNG), hStrom(BATTERIE_ENTLADUNG)),
+			bandH: hStrom(BATTERIE_ENTLADUNG)
+		},
+		{
+			von: 'Haus',
+			nach: 'Haushalt',
+			wert: HAUSHALT,
+			x0: X_H + HW,
+			x1: X_Z,
+			y0: zentriert(haus.y, h(HAUSHALT), hStrom(HAUSHALT)),
+			y1: zentriert(haushalt.y, h(HAUSHALT), hStrom(HAUSHALT)),
+			bandH: hStrom(HAUSHALT)
+		},
+		{
+			von: 'Haus',
+			nach: 'Heizung',
+			wert: HEIZUNG,
+			x0: X_H + HW,
+			x1: X_Z,
+			y0: zentriert(haus.y + h(HAUSHALT), h(HEIZUNG), hStrom(HEIZUNG)),
+			y1: zentriert(heizung.y, h(HEIZUNG), hStrom(HEIZUNG)),
+			bandH: hStrom(HEIZUNG)
+		},
+		{
+			von: 'Haus',
+			nach: 'Wasser',
+			wert: WASSER,
+			x0: X_H + HW,
+			x1: X_Z,
+			y0: zentriert(haus.y + h(HAUSHALT + HEIZUNG), h(WASSER), hStrom(WASSER)),
+			y1: zentriert(wasser.y, h(WASSER), hStrom(WASSER)),
+			bandH: hStrom(WASSER)
+		}
 	].map((s) => ({ ...s, id: `${s.von}>${s.nach}` }));
 
 	// Band mit weicher S-Kurve zwischen zwei Anschlusspunkten
 	function band(s: Strom): string {
-		const b = h(s.wert);
+		const b = s.bandH;
 		const xm = (s.x0 + s.x1) / 2;
 		const [a0, a1, c0, c1] = [r1(s.y0), r1(s.y1), r1(s.y0 + b), r1(s.y1 + b)];
 		return `M${s.x0},${a0} C${xm},${a0} ${xm},${a1} ${s.x1},${a1} L${s.x1},${c1} C${xm},${c1} ${xm},${c0} ${s.x0},${c0} Z`;
@@ -219,14 +309,14 @@
 		if (e.pointerType !== 'mouse') aktiv = aktiv === id ? null : id;
 	};
 
-	// Ströme des aktiven Elements leuchten, der Rest tritt zurück
+	// Ströme des aktiven Elements leuchten, der Rest tritt zurück (im Hintergrund abgedunkelt)
 	function deckkraft(s: Strom): number {
 		if (!aktiv) return 0.54;
-		return aktiv === s.id || aktiv === s.von || aktiv === s.nach ? 0.88 : 0.16;
+		return aktiv === s.id || aktiv === s.von || aktiv === s.nach ? 0.88 : 0.14;
 	}
 </script>
 
-<!-- Knotenelement: dezenter Glow, Glas-Verlauf, Name (Hellgrau) und Zahl (Weiß) -->
+<!-- Knotenelement: Glas-Verlauf + leicht leuchtende Outline-Kante -->
 {#snippet imRechteck(n: Knoten)}
 	{@const xc = r1(n.x + n.w / 2)}
 	{@const yc = r1(n.y + n.h / 2)}
@@ -234,23 +324,38 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<g
 		class="cursor-pointer"
-		filter="url(#node-glow)"
 		onpointerenter={(e) => betreten(e, n.id)}
 		onpointerleave={verlassen}
 		onpointerdown={(e) => tippen(e, n.id)}
 	>
-		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="5" fill={n.glow} />
+		<!-- Sanfter äußerer Glow um die Outline -->
 		<rect
 			x={n.x}
 			y={r1(n.y)}
 			width={n.w}
 			height={r1(n.h)}
 			rx="4"
-			fill="url(#glas-{n.id})"
-			stroke="rgb(255 255 255 / 0.24)"
-			stroke-width="0.7"
+			fill="none"
+			stroke={n.outlineGlow}
+			stroke-width="1.6"
+			stroke-opacity="0.35"
+			filter="url(#outline-glow)"
 		/>
+		<!-- Füllung -->
+		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="4" fill="url(#glas-{n.id})" />
 		<rect x={n.x} y={r1(n.y)} width={n.w} height={r1(n.h)} rx="4" fill={RECHTECK_SCHLEIER} />
+		<!-- Scharfe Outline-Kante -->
+		<rect
+			x={n.x}
+			y={r1(n.y)}
+			width={n.w}
+			height={r1(n.h)}
+			rx="4"
+			fill="none"
+			stroke={n.outlineGlow}
+			stroke-width="0.9"
+			stroke-opacity="0.88"
+		/>
 		{#if zweizeilig}
 			<text
 				x={xc}
@@ -311,34 +416,31 @@
 			aria-label="Energiefluss: PV {fmt(PV_ERZEUGT)} kWh und Netzbezug {fmt(NETZBEZUG)} kWh fließen über Speicher und Haus in Einspeisung, Haushalt, Heizung und Wasser."
 		>
 			<defs>
-				<filter id="node-glow" x="-18%" y="-18%" width="136%" height="136%">
-					<feGaussianBlur stdDeviation="2.4" result="blur" />
-					<feMerge>
-						<feMergeNode in="blur" />
-						<feMergeNode in="SourceGraphic" />
-					</feMerge>
+				<filter id="outline-glow" x="-25%" y="-25%" width="150%" height="150%">
+					<feGaussianBlur stdDeviation="1.8" />
 				</filter>
 
-				<filter id="band-glow" x="-8%" y="-16%" width="116%" height="132%">
-					<feGaussianBlur stdDeviation="1.4" result="blur" />
-					<feMerge>
-						<feMergeNode in="blur" />
-						<feMergeNode in="SourceGraphic" />
-					</feMerge>
+				<filter id="band-edge-glow" x="-10%" y="-20%" width="120%" height="140%">
+					<feGaussianBlur stdDeviation="1.2" />
 				</filter>
 
 				{#each Object.values(knoten) as n (n.id)}
 					<linearGradient id="glas-{n.id}" x1="0" y1="0" x2="1" y2="1">
-						<stop offset="0" stop-color={n.farbe} stop-opacity="0.95" />
-						<stop offset="1" stop-color={n.farbe} stop-opacity="0.62" />
+						<stop offset="0" stop-color={n.farbe} stop-opacity="0.96" />
+						<stop offset="1" stop-color={n.farbe} stop-opacity="0.68" />
 					</linearGradient>
 				{/each}
 
 				{#each ströme as s, i (s.id)}
 					<linearGradient id="ef-{i}" gradientUnits="userSpaceOnUse" x1={s.x0} x2={s.x1} y1="0" y2="0">
-						<stop offset="0" stop-color={knoten[s.von].farbe} stop-opacity="0.95" />
-						<stop offset="0.52" stop-color={knoten[s.von].farbe} stop-opacity="0.58" />
-						<stop offset="1" stop-color={knoten[s.nach].farbe} stop-opacity="0.92" />
+						<stop offset="0" stop-color={knoten[s.von].farbe} stop-opacity="0.92" />
+						<stop offset="0.5" stop-color={knoten[s.von].farbe} stop-opacity="0.62" />
+						<stop offset="1" stop-color={knoten[s.nach].farbe} stop-opacity="0.9" />
+					</linearGradient>
+
+					<linearGradient id="ef-stroke-{i}" gradientUnits="userSpaceOnUse" x1={s.x0} x2={s.x1} y1="0" y2="0">
+						<stop offset="0" stop-color={knoten[s.von].outlineGlow} stop-opacity="0.72" />
+						<stop offset="1" stop-color={knoten[s.nach].outlineGlow} stop-opacity="0.72" />
 					</linearGradient>
 				{/each}
 			</defs>
@@ -346,21 +448,35 @@
 			<!-- Hintergrund: Tippen daneben setzt die Auswahl zurück -->
 			<rect role="button" tabindex="0" width={B} height={H} fill="transparent" onpointerdown={() => (aktiv = null)} />
 
-			<!-- Ströme (ohne Pfeile und ohne Mittellinien, mit dezentem Glas-Glow) -->
-			<g filter="url(#band-glow)">
+			<!-- Ströme (kräftigere Farbverläufe im Hintergrund, mit dünner, leicht leuchtender Outline) -->
+			<g>
 				{#each ströme as s, i (s.id)}
+					{@const aktivStrom = !aktiv || aktiv === s.id || aktiv === s.von || aktiv === s.nach}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<path
-						d={band(s)}
-						fill="url(#ef-{i})"
-						class="cursor-pointer transition-[fill-opacity] duration-200 motion-reduce:transition-none"
-						style="fill-opacity: {deckkraft(s)}"
+					<g
+						class="cursor-pointer transition-opacity duration-200 motion-reduce:transition-none"
+						opacity={aktivStrom ? 1 : 0.28}
 						onpointerenter={(e) => betreten(e, s.id)}
 						onpointerleave={verlassen}
 						onpointerdown={(e) => tippen(e, s.id)}
 					>
-						<title>{texte[s.id]} kWh</title>
-					</path>
+						<path
+							d={band(s)}
+							fill="none"
+							stroke="url(#ef-stroke-{i})"
+							stroke-width="1.3"
+							filter="url(#band-edge-glow)"
+						/>
+						<path
+							d={band(s)}
+							fill="url(#ef-{i})"
+							stroke="url(#ef-stroke-{i})"
+							stroke-width="0.75"
+							style="fill-opacity: {deckkraft(s)}"
+						>
+							<title>{texte[s.id]} kWh</title>
+						</path>
+					</g>
 				{/each}
 			</g>
 
@@ -372,29 +488,43 @@
 				{@render imRechteck(n)}
 			{/each}
 
-			<!-- Speicher: Block mit Batterie-Symbol und Ladungsmenge -->
+			<!-- Speicher: Block mit halbvollem Batterie-Symbol und Ladungsmenge -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<g
 				class="cursor-pointer"
-				filter="url(#node-glow)"
 				onpointerenter={(e) => betreten(e, 'Speicher')}
 				onpointerleave={verlassen}
 				onpointerdown={(e) => tippen(e, 'Speicher')}
 			>
-				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="5" fill={speicher.glow} />
 				<rect
 					x={speicher.x}
 					y={r1(speicher.y)}
 					width={speicher.w}
 					height={r1(speicher.h)}
 					rx="4"
-					fill="url(#glas-Speicher)"
-					stroke="rgb(255 255 255 / 0.24)"
-					stroke-width="0.7"
+					fill="none"
+					stroke={speicher.outlineGlow}
+					stroke-width="1.6"
+					stroke-opacity="0.35"
+					filter="url(#outline-glow)"
 				/>
+				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="4" fill="url(#glas-Speicher)" />
 				<rect x={speicher.x} y={r1(speicher.y)} width={speicher.w} height={r1(speicher.h)} rx="4" fill={RECHTECK_SCHLEIER} />
+				<rect
+					x={speicher.x}
+					y={r1(speicher.y)}
+					width={speicher.w}
+					height={r1(speicher.h)}
+					rx="4"
+					fill="none"
+					stroke={speicher.outlineGlow}
+					stroke-width="0.9"
+					stroke-opacity="0.88"
+				/>
+				<!-- Halbvolle Batterie -->
 				<g transform="translate({speicher.x + 6} {r1(speicher.y + speicher.h / 2 - 4.5)})">
-					<rect width="12" height="9" rx="1.5" fill="none" stroke={TEXT_HELLGRAU} stroke-width="1.4" />
+					<rect width="12" height="9" rx="1.5" fill="none" stroke={TEXT_HELLGRAU} stroke-width="1.3" />
+					<rect x="1.6" y="1.6" width="5.2" height="5.8" rx="0.6" fill={TEXT_WEISS} />
 					<rect x="13" y="2.8" width="1.8" height="3.4" rx="0.5" fill={TEXT_HELLGRAU} />
 				</g>
 				<text
@@ -412,21 +542,33 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<g
 				class="cursor-pointer"
-				filter="url(#node-glow)"
 				onpointerenter={(e) => betreten(e, 'Haus')}
 				onpointerleave={verlassen}
 				onpointerdown={(e) => tippen(e, 'Haus')}
 			>
-				<rect x={haus.x} y={r1(haus.y)} width={haus.w} height={r1(haus.h)} rx="5" fill={haus.glow} />
 				<rect
 					x={haus.x}
 					y={r1(haus.y)}
 					width={haus.w}
 					height={r1(haus.h)}
 					rx="4"
-					fill="url(#glas-Haus)"
-					stroke="rgb(255 255 255 / 0.28)"
-					stroke-width="0.7"
+					fill="none"
+					stroke={haus.outlineGlow}
+					stroke-width="1.6"
+					stroke-opacity="0.35"
+					filter="url(#outline-glow)"
+				/>
+				<rect x={haus.x} y={r1(haus.y)} width={haus.w} height={r1(haus.h)} rx="4" fill="url(#glas-Haus)" />
+				<rect
+					x={haus.x}
+					y={r1(haus.y)}
+					width={haus.w}
+					height={r1(haus.h)}
+					rx="4"
+					fill="none"
+					stroke={haus.outlineGlow}
+					stroke-width="0.9"
+					stroke-opacity="0.88"
 				/>
 				{#if haus.h >= 24}
 					{@const hxc = r1(haus.x + haus.w / 2)}
