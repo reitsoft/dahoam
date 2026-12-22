@@ -7,25 +7,27 @@
 		strom
 	}: {
 		strom: {
-			kwhHeute: number; // Netzbezug heute
+			kwhHeute: number | null; // Netzbezug heute
 			pvKwhHeute?: number | null; // optional: ohne Wert wird der Dummy genutzt
-			kwhMonat: number;
+			kwhMonat: number | null;
 		};
 	} = $props();
 
 	const PV_DUMMY_KWH = 1.2;
 
 	// kwhHeute = Netzbezug, pvKwhHeute = selbst verbrauchter PV-Strom
-	const netzKwh = $derived(Math.max(strom.kwhHeute, 0));
+	const netzKwh = $derived(strom.kwhHeute === null ? null : Math.max(strom.kwhHeute, 0));
 	const pvKwh = $derived(Math.max(strom.pvKwhHeute ?? PV_DUMMY_KWH, 0));
 	const monatKwh = $derived(strom.kwhMonat);
 	const istDummy = $derived(strom.pvKwhHeute == null);
 
-	const gesamtKwh = $derived(pvKwh + netzKwh);
-	const pvAnteil = $derived(gesamtKwh > 0 ? pvKwh / gesamtKwh : 0);
+	const gesamtKwh = $derived(netzKwh === null ? null : pvKwh + netzKwh);
+	const pvAnteil = $derived(gesamtKwh ? pvKwh / gesamtKwh : 0);
 
-	const fmt = (v: number, stellen = 1) =>
-		v.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+	const fmt = (v: number | null, stellen = 1) =>
+		v === null
+			? '–'
+			: v.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
 
 	// ---------------------------------------------------------------------
 	// Teilkreis-Gauge (SVG): 270° Bogen mit Öffnung unten (135° -> 405°)
@@ -189,7 +191,7 @@
 				{/if}
 
 				<!-- Aktiver Netzbezug-Bogen (Teal) -->
-				{#if netzKwh > 0 && netzLen > 0}
+				{#if netzKwh !== null && netzKwh > 0 && netzLen > 0}
 					<path
 						d={trackPath}
 						fill="none"

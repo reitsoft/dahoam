@@ -268,9 +268,7 @@
 					style={panelStyle('bad')}
 					class="tab-panel col-start-1 row-start-1 flex h-full min-h-full w-full flex-1 flex-col overflow-hidden px-10"
 				>
-					<Bad
-						initial={data.badLuefter ?? { modus: 'AUTO', laeuft: false, timerEndsAt: null }}
-					/>
+					<Bad initial={data.luefter.status} />
 				</div>
 
 				<div
