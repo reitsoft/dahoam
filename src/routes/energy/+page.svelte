@@ -12,11 +12,6 @@
 	let { data }: PageProps = $props();
 
 	type Ansicht = 'monat' | 'jahr';
-	const ansichten: { id: Ansicht; label: string }[] = [
-		{ id: 'monat', label: 'Monat' },
-		{ id: 'jahr', label: 'Jahr' }
-	];
-
 	let ansicht = $state<Ansicht>('monat');
 </script>
 
@@ -35,26 +30,25 @@
 
 		<!-- Monat und Jahr an derselben Stelle, Umschalter als Overlay oben rechts -->
 		<div class="relative flex min-h-0 items-center">
-			<div
-				class="schalter absolute top-2 right-1 z-10 inline-flex h-7 items-center rounded-full p-0.5"
-				role="tablist"
-				aria-label="Zeitraum"
+			<button
+				type="button"
+				role="switch"
+				aria-checked={ansicht === 'jahr'}
+				aria-label="Jahresansicht"
+				onclick={() => (ansicht = ansicht === 'monat' ? 'jahr' : 'monat')}
+				class="track-inset absolute top-2 right-1 z-10 grid h-8 w-36 cursor-pointer touch-manipulation grid-cols-2 items-center p-0.5 text-[10px] font-medium tracking-[0.18em] uppercase"
 			>
-				{#each ansichten as a (a.id)}
-					<button
-						type="button"
-						role="tab"
-						aria-selected={ansicht === a.id}
-						onclick={() => (ansicht = a.id)}
-						class="h-full cursor-pointer touch-manipulation rounded-full px-3 text-[10px] font-light tracking-[0.18em] uppercase transition-colors [-webkit-tap-highlight-color:transparent] {ansicht ===
-						a.id
-							? 'bg-white/10 text-cream-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]'
-							: 'text-cream-300/60'}"
-					>
-						{a.label}
-					</button>
-				{/each}
-			</div>
+				<!-- Gleitende Markierung -->
+				<span
+					aria-hidden="true"
+					class="absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-full bg-gray-700 transition-transform duration-200 motion-reduce:transition-none {ansicht ===
+					'jahr'
+						? 'translate-x-full'
+						: ''}"
+				></span>
+				<span class="relative {ansicht === 'monat' ? 'text-white' : 'text-cream-300/70'}">Monat</span>
+				<span class="relative {ansicht === 'jahr' ? 'text-white' : 'text-cream-300/70'}">Jahr</span>
+			</button>
 
 			{#if ansicht === 'monat'}
 				<Monat verbrauchProTag={data.verbrauchProTag} />
