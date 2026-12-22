@@ -16,13 +16,15 @@ export default defineConfig({
 				type: 'module'
 			},
 			manifest: {
+				id: '/',
 				name: 'Dahoam',
 				short_name: 'Dahoam',
 				description: 'Home automation',
-				theme_color: '#111316',
-				background_color: '#111316',
+				theme_color: '#17181c',
+				background_color: '#17181c',
 				display: 'standalone',
-
+				orientation: 'portrait',
+				scope: '/',
 				start_url: '/',
 				icons: [
 					{
