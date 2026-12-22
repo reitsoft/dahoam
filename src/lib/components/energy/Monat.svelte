@@ -206,7 +206,7 @@
 				width={VB_W}
 				height={CHART_H}
 				fill="transparent"
-				role="button"
+				role="presentation"
 				onpointerdown={() => (aktivIndex = null)}
 			/>
 
