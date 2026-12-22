@@ -1,7 +1,7 @@
 <!-- src/lib/components/energy/Jahr.svelte -->
 <script lang="ts">
 	import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
-	import TrendingUp from '@lucide/svelte/icons/trending-up';
+	import CircleSlash2 from '@lucide/svelte/icons/circle-slash-2';
 
 	// Erlaubt auch `null` für zukünftige/unvollständige Monate
 	let { data = [] }: { data?: (number | null)[] } = $props();
@@ -76,14 +76,6 @@
 <!-- Ohne Kartenrahmen, Überschrift und Werte-Zeile wie bei Verbrauch, Monat und den Geräten.
      Kompakt, schrumpft aber bei wenig Platz: der Chart gibt Höhe ab (min. 5rem), Kopf und Werte nicht. -->
 <section class="relative flex max-h-full min-h-0 w-full flex-col gap-3 px-1 py-2">
-	<!-- Kopfzeile: Titel links, aktiver Monatswert rechts.
-	     pr-28 hält Platz für den Umschalter Monat/Jahr frei. -->
-	<div class="flex shrink-0 items-center justify-between gap-3">
-		<h2 class="shrink-0 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">
-			Jahresverbrauch
-		</h2>
-	</div>
-
 	<!-- Werte-Zeile: Gesamt | Ø pro Monat -->
 	<div class="grid shrink-0 grid-cols-2 divide-x divide-ink-800">
 		<div class="px-3 text-center">
@@ -95,22 +87,20 @@
 					{fmt(verbrauchGesamt)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
 				</span>
 			</div>
-			<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Gesamt</div>
 		</div>
 		<div class="px-3 text-center">
 			<div
 				class="flex items-center justify-center gap-2 text-2xl font-semibold text-teal-500 tabular-nums"
 			>
-				<TrendingUp class="h-5 w-5 shrink-0 stroke-[1.75]" />
+				<CircleSlash2 class="h-5 w-5 shrink-0 stroke-[1.75]" />
 				<span>
-					{fmt(avgMonat)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
+					{fmt(avgMonat)}<span class="ml-1 text-sm font-light text-cream-300">kWh / Monat</span>
 				</span>
 			</div>
-			<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Ø pro Monat</div>
 		</div>
 	</div>
 
-	<!-- Balkendiagramm als SVG (ohne Chart.js) -->
+	<!-- Balkendiagramm als SVG -->
 	<div bind:this={diagrammEl} class="relative flex h-32 min-h-20 w-full shrink flex-col select-none">
 	<div class="relative flex min-h-0 flex-1 flex-col">
 		<svg

@@ -8,6 +8,7 @@
 	import Monat from '$lib/components/energy/Monat.svelte';
 	import Jahr from '$lib/components/energy/Jahr.svelte';
 	import Energiebilanz from '$lib/components/energy/Energiebilanz.svelte';
+	import ZeitraumKopf, { type Ansicht } from '$lib/components/energy/ZeitraumKopf.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -29,33 +30,18 @@
 		</div>
 
 		<!-- Monat und Jahr an derselben Stelle, Umschalter als Overlay oben rechts -->
-		<div class="relative flex min-h-0 items-center">
-			<button
-				type="button"
-				role="switch"
-				aria-checked={ansicht === 'jahr'}
-				aria-label="Jahresansicht"
-				onclick={() => (ansicht = ansicht === 'monat' ? 'jahr' : 'monat')}
-				class="track-inset absolute top-2 right-1 z-10 grid h-8 w-36 cursor-pointer touch-manipulation grid-cols-2 items-center p-0.5 text-[10px] font-medium tracking-[0.18em] uppercase"
-			>
-				<!-- Gleitende Markierung -->
-				<span
-					aria-hidden="true"
-					class="absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-full bg-gray-700 transition-transform duration-200 motion-reduce:transition-none {ansicht ===
-					'jahr'
-						? 'translate-x-full'
-						: ''}"
-				></span>
-				<span class="relative {ansicht === 'monat' ? 'text-white' : 'text-cream-300/70'}">Monat</span>
-				<span class="relative {ansicht === 'jahr' ? 'text-white' : 'text-cream-300/70'}">Jahr</span>
-			</button>
+		<div class="flex min-h-0 w-full flex-col justify-center gap-2">
+	<ZeitraumKopf
+		title={ansicht === 'monat' ? 'Aktueller Monat' : 'Jahresverbrauch'}
+		bind:ansicht
+	/>
 
-			{#if ansicht === 'monat'}
-				<Monat verbrauchProTag={data.verbrauchProTag} />
-			{:else}
-				<Jahr data={data.verbrauchJahr} />
-			{/if}
-		</div>
+	{#if ansicht === 'monat'}
+		<Monat verbrauchProTag={data.verbrauchProTag} />
+	{:else}
+		<Jahr data={data.verbrauchJahr} />
+	{/if}
+</div>
 
 		<div class="flex min-h-0 items-center">
 			 <Energiebilanz />

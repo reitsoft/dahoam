@@ -113,21 +113,17 @@
 <!-- Ohne Kartenrahmen, Überschrift und Werte-Zeile wie bei Verbrauch und den Geräten.
      Kompakt, schrumpft aber bei wenig Platz: der Chart gibt Höhe ab (min. 5rem), Kopf und Werte nicht. -->
 <section class="relative flex max-h-full min-h-0 w-full flex-col gap-3 px-1 py-2">
-	<!-- Kopfzeile: Titel links, Legende oder aktive Tageswerte rechts -->
-	<div class="flex shrink-0 items-center justify-between gap-3">
-		<h2 class="shrink-0 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Aktueller Monat</h2>
-
-		{#if hatPv}
-	<div class="flex items-center gap-3 text-xs font-light text-cream-300/70">
-		<span class="flex items-center gap-1.5">
-			<span class="h-2 w-2 rounded-full bg-teal-500"></span>Netz
-		</span>
-		<span class="flex items-center gap-1.5">
-			<span class="h-2 w-2 rounded-full bg-orange-500"></span>PV
-		</span>
-	</div>
-{/if}
-	</div>
+	
+	{#if hatPv}
+		<div class="flex justify-end gap-3 text-[11px] font-light text-cream-300/70">
+			<span class="flex items-center gap-1.5">
+				<span class="h-2 w-2 rounded-full bg-teal-500"></span>Netz
+			</span>
+			<span class="flex items-center gap-1.5">
+				<span class="h-2 w-2 rounded-full bg-orange-500"></span>PV
+			</span>
+		</div>
+	{/if}
 
 	<!-- Werte-Zeile: Gesamt | Max. Tageswert, wie bei Verbrauch -->
 	<div class="grid shrink-0 grid-cols-2 divide-x divide-ink-800">
@@ -140,7 +136,6 @@
 					{fmt(verbrauchMonat)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
 				</span>
 			</div>
-			<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Gesamt</div>
 		</div>
 		<div class="px-3 text-center">
 			<div
@@ -148,14 +143,13 @@
 			>
 				<TrendingUp class="h-5 w-5 shrink-0 stroke-[1.75]" />
 				<span>
-					{fmt(maxVerbrauch)}<span class="ml-1 text-sm font-light text-cream-300">kWh</span>
+					{fmt(maxVerbrauch)}<span class="ml-1 text-sm font-light text-cream-300">kWh max.</span>
 				</span>
 			</div>
-			<div class="mt-0.5 text-xs font-light tracking-wide text-cream-300/70">Max. Tageswert</div>
 		</div>
 	</div>
 
-	<!-- Gestapeltes Balkendiagramm als SVG (ohne Chart.js) -->
+	<!-- Gestapeltes Balkendiagramm als SVG -->
 	<div
 		bind:this={diagrammEl}
 		class="relative flex h-32 min-h-20 w-full shrink flex-col select-none"
