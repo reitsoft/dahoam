@@ -1,4 +1,4 @@
-<!-- src/lib/components/energy/Energiefluss.svelte -->
+<!-- src/lib/components/energy/Energiebilanz.svelte -->
 <script lang="ts">
 	// ── Jahreswerte in kWh/Jahr (Bilanz exakt geschlossen auf 7.000 kWh) ──
 	const PV_ERZEUGT = 10800; // 10 kWp, realistischer Jahresertrag

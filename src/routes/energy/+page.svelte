@@ -7,7 +7,6 @@
 	import Zaehler from '$lib/components/energy/Zaehler.svelte';
 	import Monat from '$lib/components/energy/Monat.svelte';
 	import Jahr from '$lib/components/energy/Jahr.svelte';
-	import Energiefluss from '$lib/components/energy/Energiefluss.svelte';
 	import Energiebilanz from '$lib/components/energy/Energiebilanz.svelte';
 
 	let { data }: PageProps = $props();
@@ -65,7 +64,6 @@
 		</div>
 
 		<div class="flex min-h-0 items-center">
-			<!-- <Energiefluss /> -->
 			 <Energiebilanz />
 		</div>
 	</main>
