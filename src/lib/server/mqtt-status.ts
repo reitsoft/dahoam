@@ -283,7 +283,7 @@ const entry =
 		? g.__mqttStats
 		: (g.__mqttStats = { client: mqttClient, stats: new MqttStats() });
 
-export const mqttStats = entry.stats;
+const mqttStats = entry.stats;
 
 export const getMqttStatus = (opts?: { detail?: boolean; ping?: boolean }) =>
 	mqttStats.snapshot(opts);

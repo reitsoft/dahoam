@@ -7,9 +7,9 @@
 import { InfluxDB } from '@influxdata/influxdb-client';
 import { env } from '$env/dynamic/private';
 
-export const influxOrg = env.INFLUX_ORG ?? 'home';
+const influxOrg = env.INFLUX_ORG ?? 'home';
 
-export const influxClient = new InfluxDB({
+const influxClient = new InfluxDB({
 	url: env.INFLUX_URL ?? 'http://192.168.0.100:8086',
 	token: env.INFLUX_TOKEN ?? ''
 });

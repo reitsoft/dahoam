@@ -21,7 +21,7 @@ function alter(pfad: string): number | null {
 	return e ? Math.round((Date.now() - e.zeit) / 1000) : null;
 }
 
-export function getEbusData() {
+function getEbusData() {
 	const status = val('hmu/RunDataStatuscode');
 	const drehzahl = val('hmu/RunDataCompressorSpeed');
 

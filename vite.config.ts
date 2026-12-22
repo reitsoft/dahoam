@@ -59,8 +59,5 @@ export default defineConfig({
 		// Optional: Macht `describe`, `it`, `expect` global verfügbar (kein manueller Import nötig)
 		globals: true
 	},
-	ssr: {
-		noExternal: ['layerchart', 'd3-sankey', 'd3-path', 'd3-shape']
-	},
 	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined
 });

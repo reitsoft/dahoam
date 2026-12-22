@@ -46,7 +46,7 @@ export const doorbellState = {
 // --- Klingel stummschalten (mit Auto-Reaktivierung und Persistenz) ---
 const DATA_DIR = env.DATA_DIR ?? join(process.cwd(), 'data');
 const KLINGEL_STATE_PATH = join(DATA_DIR, 'klingel.json');
-export const KLINGEL_STUMM_DAUER_MS = 8 * 60 * 60 * 1000; // 8 Stunden
+const KLINGEL_STUMM_DAUER_MS = 8 * 60 * 60 * 1000; // 8 Stunden
 
 let klingelTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -177,7 +177,6 @@ if (!globalThis.__mqttClient) {
 
 		mqttClient.subscribe('+/status/cover:0');
 		mqttClient.subscribe('+/events/rpc'); // Shelly H&T Gen3 Notify-Nachrichten (Keller-Sensor)
-		mqttClient.subscribe('Klingel-Tuer/events'); // Shelly Pro 3 Klingel Events
 		mqttClient.subscribe(['ebusd/hmu/+', 'ebusd/ctlv3/+', 'ebusd/vr_71/+']); // ebusd (Heizung)
 		mqttClient.subscribe(`${CLIENT_ID}/rpc`); // Antworten auf Status-Abfragen UND auf Commands laufen hier auf
 
@@ -218,8 +217,8 @@ if (!globalThis.__mqttClient) {
 			return;
 		}
 
-		// --- Klingel-Logik (Shelly Pro 3: Klingel-Tuer/events) ---
-				// --- Klingel-Logik (Shelly Pro 3: Klingel-Tuer/events/rpc) ---
+
+		// --- Klingel-Logik (Shelly Pro 3: Klingel-Tuer/events/rpc) ---
 		if (topic === 'Klingel-Tuer/events/rpc') {
 			try {
 				const data = JSON.parse(payload);
@@ -302,7 +301,7 @@ if (!globalThis.__mqttClient) {
 				if (p['temperature:0']?.tC !== undefined) current.temperature = p['temperature:0'].tC;
 				if (p['humidity:0']?.rh !== undefined) current.humidity = p['humidity:0'].rh;
 				if (p['devicepower:0']?.battery?.percent !== undefined) {
-					current.batteryPercent = p['devicepower:0'].devicepower?.battery?.percent ?? p['devicepower:0'].battery.percent;
+					current.batteryPercent = p['devicepower:0'].battery.percent;
 				}
 				current.lastUpdated = Date.now();
 

@@ -13,4 +13,3 @@ export const SHUTTER_LIST = [
   { id: 'wc', name: 'WC', room: 'WC', mqttId: 'shelly2pmg3-28372f339018' },
 ] as const satisfies readonly MqttDeviceConfig[];
 
-export type ShutterId = (typeof SHUTTER_LIST)[number]['id'];
