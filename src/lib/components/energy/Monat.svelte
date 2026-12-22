@@ -106,6 +106,8 @@
 	const GAP = 3;
 	const BAR_W = SLOT_W - GAP;
 	const VB_W = $derived(ANZAHL * SLOT_W);
+	const tooltipX = $derived(((aktivIndex ?? 0) + 0.5) / ANZAHL * 100);
+	const tooltipY = $derived((1 - (aktiveDaten?.gesamt ?? 0) / skalaMax) * 100);
 </script>
 
 <!-- Ohne Kartenrahmen, Überschrift und Werte-Zeile wie bei Verbrauch und den Geräten.
@@ -115,31 +117,16 @@
 	<div class="flex shrink-0 items-center justify-between gap-3">
 		<h2 class="shrink-0 text-xs font-light tracking-[0.22em] text-cream-300 uppercase">Aktueller Monat</h2>
 
-		{#if aktiveDaten}
-			<div class="flex min-w-0 items-center gap-2.5 truncate text-xs font-light text-cream-300/85 tabular-nums">
-				<span class="text-cream-300/70">Tag {aktiveDaten.tag}</span>
-				<span class="flex items-center gap-1">
-					<span class="h-2 w-2 rounded-full bg-teal-500"></span>
-					{fmt(aktiveDaten.netz)}
-				</span>
-				{#if hatPv}
-					<span class="flex items-center gap-1">
-						<span class="h-2 w-2 rounded-full bg-orange-500"></span>
-						{fmt(aktiveDaten.pv)}
-					</span>
-					<span class="font-medium text-cream-100">Σ {fmt(aktiveDaten.gesamt)}</span>
-				{/if}
-			</div>
-		{:else if hatPv}
-			<div class="flex items-center gap-3 text-xs font-light text-cream-300/70">
-				<span class="flex items-center gap-1.5">
-					<span class="h-2 w-2 rounded-full bg-teal-500"></span>Netz
-				</span>
-				<span class="flex items-center gap-1.5">
-					<span class="h-2 w-2 rounded-full bg-orange-500"></span>PV
-				</span>
-			</div>
-		{/if}
+		{#if hatPv}
+	<div class="flex items-center gap-3 text-xs font-light text-cream-300/70">
+		<span class="flex items-center gap-1.5">
+			<span class="h-2 w-2 rounded-full bg-teal-500"></span>Netz
+		</span>
+		<span class="flex items-center gap-1.5">
+			<span class="h-2 w-2 rounded-full bg-orange-500"></span>PV
+		</span>
+	</div>
+{/if}
 	</div>
 
 	<!-- Werte-Zeile: Gesamt | Max. Tageswert, wie bei Verbrauch -->
@@ -173,6 +160,7 @@
 		bind:this={diagrammEl}
 		class="relative flex h-32 min-h-20 w-full shrink flex-col select-none"
 	>
+	<div class="relative flex min-h-0 flex-1 flex-col">
 		<svg
 			viewBox="0 0 {VB_W} {CHART_H}"
 			preserveAspectRatio="none"
@@ -285,6 +273,20 @@
 				</g>
 			{/each}
 		</svg>
+		{#if aktiveDaten}
+		<div
+			class="card-raised pointer-events-none absolute z-20 px-2 py-1 text-[11px] whitespace-nowrap text-cream-100 tabular-nums"
+			style="left: {tooltipX}%; top: {tooltipY}%; transform: translate(-{tooltipX}%, calc(-100% - 6px));"
+		>
+			Tag {aktiveDaten.tag} · {fmt(aktiveDaten.gesamt)} kWh
+			{#if hatPv}
+				<div class="text-cream-300">
+					Netz {fmt(aktiveDaten.netz)} · PV {fmt(aktiveDaten.pv)}
+				</div>
+			{/if}
+		</div>
+	{/if}
+</div>
 
 		<!-- X-Achse: 1. Tag und jeder 5. Tag -->
 		<div class="mt-1 flex shrink-0 text-[10px] leading-none text-cream-300/60 tabular-nums">
